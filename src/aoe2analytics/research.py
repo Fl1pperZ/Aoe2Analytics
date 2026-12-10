@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from aoe2analytics import database, dataset, popularity
+from aoe2analytics import charts, database, dataset, popularity, stability
 from aoe2analytics.settings import Settings
 
 
@@ -11,6 +11,7 @@ def run(
     queries: Path,
     output: Path,
     settings: Settings,
+    figures: Path | None = None,
 ) -> None:
     matches = dataset.load(source)
     participants = popularity.picks(matches)
@@ -30,10 +31,20 @@ def run(
             if not actual.sort_index().equals(expected.sort_index()):
                 raise ValueError(f"{name}: SQL and pandas results differ")
 
+    main_map = matches["map"].value_counts().index[0]
+    results["popularity_by_elo_main_map"] = popularity.by_elo(
+        participants[participants["map"].eq(main_map)], settings.elo_boundaries
+    )
+    results["stability"] = stability.halves(matches, settings).set_index(
+        ["sample", "scope", "group", "civilization"]
+    )
     output.mkdir(parents=True, exist_ok=True)
 
     for name, result in results.items():
         result.to_csv(output / f"{name}.csv")
+
+    if figures is not None:
+        charts.save(matches, results, figures, settings)
 
 
 def _index(

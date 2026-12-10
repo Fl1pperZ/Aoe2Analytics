@@ -37,5 +37,7 @@ class ResearchTest(unittest.TestCase):
                 "popularity": 6,
                 "popularity_by_map": 6,
                 "popularity_by_elo": 6,
+                "popularity_by_elo_main_map": 4,
+                "stability": 18,
             },
         )

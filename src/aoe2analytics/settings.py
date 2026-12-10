@@ -4,6 +4,7 @@ from itertools import pairwise
 
 @dataclass(frozen=True)
 class Settings:
+    seed: int = 42
     elo_boundaries: tuple[float, ...] = (
         0.0,
         1000.0,
