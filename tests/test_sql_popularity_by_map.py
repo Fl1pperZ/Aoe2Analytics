@@ -1,10 +1,11 @@
-import sqlite3
 import unittest
-from contextlib import closing
 from pathlib import Path
 
 import pandas as pd
 from pandas.testing import assert_frame_equal
+
+from aoe2analytics import database
+from aoe2analytics.settings import Settings
 
 
 class SqlMapTest(unittest.TestCase):
@@ -14,7 +15,14 @@ class SqlMapTest(unittest.TestCase):
             / "sql"
             / "popularity_by_map.sql"
         )
-        query = path.read_text(encoding="utf-8")
+        frame = pd.DataFrame(
+            [
+                [1, "Arabia", 1000, "Franks", "Britons"],
+                [2, "Arabia", 1200, "Franks", "Franks"],
+                [3, "Arena", 1500, "Goths", "Goths"],
+            ],
+            columns=["match_id", "map", "elo", "p1_civ", "p2_civ"],
+        )
         expected = pd.DataFrame(
             {
                 "map": ["Arabia", "Arabia", "Arena"],
@@ -24,25 +32,7 @@ class SqlMapTest(unittest.TestCase):
             }
         )
 
-        with closing(
-            sqlite3.connect(":memory:", autocommit=False)
-        ) as connection:
-            with connection:
-                connection.execute(
-                    "CREATE TABLE matches "
-                    "(map TEXT NOT NULL, p1_civ TEXT NOT NULL, "
-                    "p2_civ TEXT NOT NULL)"
-                )
-                connection.executemany(
-                    "INSERT INTO matches (map, p1_civ, p2_civ) "
-                    "VALUES (?, ?, ?)",
-                    [
-                        ("Arabia", "Franks", "Britons"),
-                        ("Arabia", "Franks", "Franks"),
-                        ("Arena", "Goths", "Goths"),
-                    ],
-                )
-
-            result = pd.read_sql_query(query, connection)
+        with database.connect(frame, Settings()) as connection:
+            result = database.query(connection, path)
 
         assert_frame_equal(result, expected)

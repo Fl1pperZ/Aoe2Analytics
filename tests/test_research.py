@@ -1,0 +1,41 @@
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import pandas as pd
+
+from aoe2analytics import research
+from aoe2analytics.settings import Settings
+
+
+class ResearchTest(unittest.TestCase):
+    def test_run_saves_all_verified_popularity_results(self) -> None:
+        frame = pd.DataFrame(
+            [
+                [1, "Arabia", 999, "Franks", "Britons"],
+                [2, "Arena", 1000, "Goths", "Goths"],
+                [3, "Arabia", 1500, "Britons", "Goths"],
+            ],
+            columns=["match_id", "map", "elo", "p1_civ", "p2_civ"],
+        )
+        queries = Path(__file__).resolve().parents[1] / "sql"
+
+        with TemporaryDirectory() as directory:
+            source = Path(directory) / "matches.csv"
+            output = Path(directory) / "results"
+            frame.to_csv(source, index=False)
+
+            research.run(source, queries, output, Settings())
+            totals = {
+                path.stem: int(pd.read_csv(path)["count"].sum())
+                for path in output.glob("*.csv")
+            }
+
+        self.assertEqual(
+            totals,
+            {
+                "popularity": 6,
+                "popularity_by_map": 6,
+                "popularity_by_elo": 6,
+            },
+        )

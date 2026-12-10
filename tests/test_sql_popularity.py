@@ -1,16 +1,23 @@
-import sqlite3
 import unittest
-from contextlib import closing
 from pathlib import Path
 
 import pandas as pd
 from pandas.testing import assert_frame_equal
 
+from aoe2analytics import database
+from aoe2analytics.settings import Settings
+
 
 class SqlPopularityTest(unittest.TestCase):
     def test_mirror_matches_preserve_both_participations(self) -> None:
         path = Path(__file__).resolve().parents[1] / "sql" / "popularity.sql"
-        query = path.read_text(encoding="utf-8")
+        frame = pd.DataFrame(
+            [
+                [1, "Arabia", 1200, "Franks", "Britons"],
+                [2, "Arena", 1500, "Goths", "Goths"],
+            ],
+            columns=["match_id", "map", "elo", "p1_civ", "p2_civ"],
+        )
         expected = pd.DataFrame(
             {
                 "civilization": ["Goths", "Britons", "Franks"],
@@ -19,19 +26,7 @@ class SqlPopularityTest(unittest.TestCase):
             }
         )
 
-        with closing(
-            sqlite3.connect(":memory:", autocommit=False)
-        ) as connection:
-            with connection:
-                connection.execute(
-                    "CREATE TABLE matches "
-                    "(p1_civ TEXT NOT NULL, p2_civ TEXT NOT NULL)"
-                )
-                connection.executemany(
-                    "INSERT INTO matches (p1_civ, p2_civ) VALUES (?, ?)",
-                    [("Franks", "Britons"), ("Goths", "Goths")],
-                )
-
-            result = pd.read_sql_query(query, connection)
+        with database.connect(frame, Settings()) as connection:
+            result = database.query(connection, path)
 
         assert_frame_equal(result, expected)
