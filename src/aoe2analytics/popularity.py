@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 import pandas as pd
 
 
@@ -27,7 +29,7 @@ def by_map(frame: pd.DataFrame) -> pd.DataFrame:
 
 def by_elo(
     frame: pd.DataFrame,
-    boundaries: list[float],
+    boundaries: Sequence[float],
 ) -> pd.DataFrame:
     intervals = pd.cut(frame["elo"], bins=boundaries, right=False)
 
