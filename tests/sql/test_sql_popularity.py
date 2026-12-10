@@ -10,7 +10,7 @@ from aoe2analytics.settings import Settings
 
 class SqlPopularityTest(unittest.TestCase):
     def test_mirror_matches_preserve_both_participations(self) -> None:
-        path = Path(__file__).resolve().parents[1] / "sql" / "popularity.sql"
+        path = Path(__file__).resolve().parents[2] / "sql" / "popularity.sql"
         frame = pd.DataFrame(
             [
                 [1, "Arabia", 1200, "Franks", "Britons"],

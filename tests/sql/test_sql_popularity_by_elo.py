@@ -11,7 +11,7 @@ from aoe2analytics.settings import Settings
 class SqlEloTest(unittest.TestCase):
     def test_boundaries_assign_every_participation(self) -> None:
         path = (
-            Path(__file__).resolve().parents[1]
+            Path(__file__).resolve().parents[2]
             / "sql"
             / "popularity_by_elo.sql"
         )

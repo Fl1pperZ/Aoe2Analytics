@@ -11,7 +11,7 @@ from aoe2analytics.settings import Settings
 class SqlMapTest(unittest.TestCase):
     def test_shares_use_participations_on_each_map(self) -> None:
         path = (
-            Path(__file__).resolve().parents[1]
+            Path(__file__).resolve().parents[2]
             / "sql"
             / "popularity_by_map.sql"
         )
