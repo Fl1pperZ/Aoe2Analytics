@@ -16,9 +16,7 @@ def main() -> None:
     parser.add_argument(
         "--output", type=Path, default=root / "data/processed/popularity"
     )
-    parser.add_argument(
-        "--figures", type=Path, default=root / "reports/figures"
-    )
+    parser.add_argument("--figures", type=Path)
     arguments = parser.parse_args()
 
     research.run(
@@ -26,6 +24,6 @@ def main() -> None:
         root / "sql",
         arguments.output,
         Settings(),
-        figures=arguments.figures,
+        figures=arguments.figures or arguments.output / "figures",
     )
     print(f"Verified popularity results saved to {arguments.output}")

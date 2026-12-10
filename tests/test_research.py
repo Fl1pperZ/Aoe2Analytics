@@ -9,6 +9,36 @@ from aoe2analytics.settings import Settings
 
 
 class ResearchTest(unittest.TestCase):
+    def test_failed_figure_export_preserves_previous_results(self) -> None:
+        frame = pd.DataFrame(
+            [
+                [1, "Arabia", 900, "Franks", "Britons"],
+                [2, "Arabia", 1200, "Britons", "Britons"],
+            ],
+            columns=["match_id", "map", "elo", "p1_civ", "p2_civ"],
+        )
+        queries = Path(__file__).resolve().parents[1] / "sql"
+
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "matches.csv"
+            output = root / "results"
+            output.mkdir()
+            previous = output / "popularity.csv"
+            previous.write_text("previous results", encoding="utf-8")
+            figures = root / "figures"
+            figures.write_text("occupied", encoding="utf-8")
+            frame.to_csv(source, index=False)
+
+            with self.assertRaises(OSError):
+                research.run(source, queries, output, Settings(), figures)
+
+            self.assertEqual(
+                previous.read_text(encoding="utf-8"), "previous results"
+            )
+            self.assertEqual(list(output.iterdir()), [previous])
+            self.assertEqual(figures.read_text(encoding="utf-8"), "occupied")
+
     def test_run_saves_all_verified_popularity_results(self) -> None:
         frame = pd.DataFrame(
             [
