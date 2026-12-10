@@ -25,6 +25,23 @@ def by_map(frame: pd.DataFrame) -> pd.DataFrame:
     return _distribution(counts, totals)
 
 
+def by_elo(
+    frame: pd.DataFrame,
+    boundaries: list[float],
+) -> pd.DataFrame:
+    intervals = pd.cut(frame["elo"], bins=boundaries, right=False)
+
+    if intervals.isna().any():
+        raise ValueError("Elo boundaries must cover all ratings")
+
+    participants = frame.assign(elo_group=intervals)
+    groups = participants.groupby("elo_group", observed=True)
+    counts = groups["civilization"].value_counts()
+    totals = counts.groupby(level="elo_group", observed=True).transform("sum")
+
+    return _distribution(counts, totals)
+
+
 def _distribution(
     counts: pd.Series[int],
     totals: int | pd.Series[int],
