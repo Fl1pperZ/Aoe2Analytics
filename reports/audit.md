@@ -3,7 +3,6 @@
 224 599 матчей, 45 карт и 39 цивилизаций. Полных дубликатов нет,
 `match_id` заполнен и уникален во всех строках.
 
-Источник: [Nico Elbert, Game State Evaluation in Real Time Strategy Games](https://github.com/nicoelbert/rtsgamestates/tree/180d3db5190be7b648b7f738d2d27c2901e888b5).
 Размер и SHA-256 исходного CSV совпадают с `data/raw/aoe2/source.json`.
 
 ## Качество данных

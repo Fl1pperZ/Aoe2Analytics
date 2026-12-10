@@ -26,8 +26,9 @@ uv run aoe2analytics
 карте и случайное разделение матчей для проверки устойчивости наблюдений.
 
 Пять CSV сохраняются в `data/processed/popularity/` и не включаются в Git.
-Три графика сохраняются в `reports/figures/`; опубликованные изображения
-хранятся в репозитории и отображаются прямо на GitHub.
+Три графика сохраняются в `data/processed/popularity/figures/`.
+Опубликованные изображения в `reports/figures/` относятся к исходной выборке
+и отображаются прямо на GitHub. Новый запуск не меняет их и текст отчёта.
 
 Пути можно передать явно:
 
@@ -36,6 +37,15 @@ uv run aoe2analytics --data path/to/matches.csv --output path/to/results
 ```
 
 Папку графиков можно изменить аргументом `--figures path/to/figures`.
+Для обновления опубликованных изображений после проверки результатов:
+
+```shell
+uv run aoe2analytics --figures reports/figures
+```
+
+CSV и графики подготавливаются перед заменой файлов. При ошибке замены
+восстанавливаются предыдущие файлы. Это не защищает от аварийного завершения
+процесса во время записи. Текст отчёта обновляется вручную.
 
 ## Проверки
 
@@ -46,6 +56,8 @@ uv run check.py
 ## Структура
 
 - `src/aoe2analytics/` — Python-пакет и точка входа CLI.
+- `src/aoe2analytics/comparison.py` — отбор срезов и данные для сравнений.
+- `src/aoe2analytics/visualization/` — отображение общего графика, карт и Elo.
 - `sql/` — исполняемые аналитические запросы SQLite.
 - `tests/` — проверки основной аналитической логики на встроенном unittest.
 - `tests/sql/` — SQL-расчёты на общем модуле SQLite.
@@ -73,5 +85,5 @@ SQLite-база создаётся в памяти; данные и интерв
 
 ## Данные
 
-Источник: [Nico Elbert, Game State Evaluation in Real Time Strategy Games](https://github.com/nicoelbert/rtsgamestates).
+Источник: [Age of Empires 2: DE Match Data — Nico Elbert](https://www.kaggle.com/datasets/nicoelbert/aoe-matchups).
 Исходный коммит, URL и SHA-256 файла сохранены в `data/raw/aoe2/source.json`.
