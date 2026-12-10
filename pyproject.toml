@@ -24,11 +24,11 @@ dev = [
 
 [tool.ruff]
 target-version = "py313"
-line-length = 88
+line-length = 79
 src = ["src"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "SIM"]
+select = ["E", "W", "F", "I", "UP", "B", "SIM"]
 
 [tool.mypy]
 python_version = "3.13"
