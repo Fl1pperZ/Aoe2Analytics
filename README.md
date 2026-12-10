@@ -1,0 +1,32 @@
+# AoE2 Analytics
+
+Пет-проект по анализу матчей Age of Empires II для портфолио игрового аналитика.
+Сейчас подготовлено окружение; исследование и визуализации будут добавляться поэтапно.
+
+## Окружение
+
+Требуется uv. Версия Python зафиксирована в `.python-version`.
+
+```shell
+uv sync --locked
+uv run aoe2analytics --help
+```
+
+## Проверки
+
+```shell
+uv run check.py
+```
+
+## Структура
+
+- `src/aoe2analytics/` — Python-пакет и точка входа CLI.
+- `check.py` — единый запуск Ruff, проверки форматирования и mypy.
+- `data/raw/aoe2/` — исходные данные и сведения об их происхождении.
+- `pyproject.toml` — зависимости и настройки инструментов.
+- `uv.lock` — зафиксированные версии зависимостей; хранится в Git.
+
+## Данные
+
+Источник: [Nico Elbert, Game State Evaluation in Real Time Strategy Games](https://github.com/nicoelbert/rtsgamestates).
+Исходный коммит, URL и SHA-256 файла сохранены в `data/raw/aoe2/source.json`.

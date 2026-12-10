@@ -1,0 +1,4 @@
+from aoe2analytics.cli import main
+
+if __name__ == "__main__":
+    main()
