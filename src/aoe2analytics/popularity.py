@@ -8,3 +8,9 @@ def picks(frame: pd.DataFrame) -> pd.DataFrame:
         var_name="slot",
         value_name="civilization",
     )
+
+
+def shares(frame: pd.DataFrame) -> pd.DataFrame:
+    counts = frame["civilization"].value_counts().rename("count")
+
+    return counts.to_frame().assign(share=counts / counts.sum())
