@@ -17,6 +17,7 @@ def main() -> None:
     run("ruff", "check", ".")
     run("ruff", "format", "--check", ".")
     run("mypy")
+    run("unittest", "discover", "-s", "tests")
 
 
 if __name__ == "__main__":
