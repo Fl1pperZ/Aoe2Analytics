@@ -14,26 +14,46 @@ def main() -> None:
     parser.add_argument(
         "question",
         nargs="?",
-        choices=("popularity", "winrates"),
-        default="popularity",
+        choices=("all", "popularity", "winrates"),
+        default="all",
     )
     parser.add_argument(
         "--data", type=Path, default=root / "data/raw/aoe2/matches.csv"
     )
     parser.add_argument("--output", type=Path)
     parser.add_argument("--figures", type=Path)
+    parser.add_argument("--summaries", type=Path)
     arguments = parser.parse_args()
-    output = arguments.output or root / "data/processed" / arguments.question
-    queries = root / "sql" / arguments.question
-    runner = (
-        winrates.run if arguments.question == "winrates" else popularity.run
+    if (
+        arguments.summaries is not None
+        and arguments.summaries.resolve() == (root / "reports").resolve()
+    ):
+        parser.error(
+            "Summary destination would overwrite authored conclusions"
+        )
+    questions = (
+        ("popularity", "winrates")
+        if arguments.question == "all"
+        else (arguments.question,)
     )
+    settings = Settings()
+    for question in questions:
+        output = arguments.output or root / "data/processed"
+        if arguments.question == "all" or arguments.output is None:
+            output = output / question
+        runner = winrates.run if question == "winrates" else popularity.run
+        report = (
+            arguments.summaries / f"{question}.md"
+            if arguments.summaries is not None
+            else None
+        )
 
-    runner(
-        arguments.data,
-        queries,
-        output,
-        Settings(),
-        figures=arguments.figures or output / "figures",
-    )
-    print(f"Verified {arguments.question} results saved to {output}")
+        runner(
+            arguments.data,
+            root / "sql" / question,
+            output,
+            settings,
+            figures=arguments.figures or output / "figures",
+            report=report,
+        )
+        print(f"Verified {question} results saved to {output}")

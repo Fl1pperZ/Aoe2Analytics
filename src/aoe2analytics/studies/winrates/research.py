@@ -1,14 +1,23 @@
-import hashlib
-import json
 from dataclasses import asdict
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import pandas as pd
 
-from aoe2analytics.shared import database, dataset, publication, verification
+from aoe2analytics.shared import (
+    database,
+    dataset,
+    provenance,
+    publication,
+    verification,
+)
 from aoe2analytics.shared.settings import Settings as ResearchSettings
-from aoe2analytics.studies.winrates import analysis, comparison, visualization
+from aoe2analytics.studies.winrates import (
+    analysis,
+    comparison,
+    summary,
+    visualization,
+)
 from aoe2analytics.studies.winrates.settings import Settings
 
 
@@ -20,6 +29,7 @@ def run(
     figures: Path | None = None,
     *,
     parameters: Settings | None = None,
+    report: Path | None = None,
 ) -> None:
     settings = parameters or Settings()
     matches = dataset.load(source)
@@ -41,11 +51,21 @@ def run(
         for name, table in results.tables().items():
             table.to_csv(staged / f"{name}.csv")
         manifest = _manifest(source, matches, research, settings)
-        (staged / "run.json").write_text(
-            json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8",
-        )
+        provenance.save(manifest, staged / "run.json")
         files = {path: output / path.name for path in staged.iterdir()}
+        for name, target in (
+            ("summary.md", output / "summary.md"),
+            ("published.md", report),
+        ):
+            if target is not None:
+                path = staged / name
+                path.write_text(
+                    summary.render(
+                        results, manifest, settings, target, figures
+                    ),
+                    encoding="utf-8",
+                )
+                files[path] = target
         if figures is not None:
             views = comparison.prepare(
                 results, settings, research.elo_boundaries
@@ -66,17 +86,11 @@ def _manifest(
     research: ResearchSettings,
     settings: Settings,
 ) -> dict[str, object]:
-    with source.open("rb") as file:
-        digest = hashlib.file_digest(file, "sha256").hexdigest()
     mirrors = int(matches["p1_civ"].eq(matches["p2_civ"]).sum())
 
-    return {
-        "source_sha256": digest,
-        "source_matches": len(matches),
+    return provenance.describe(source, len(matches), research) | {
         "excluded_mirrors": mirrors,
         "non_mirror_matches": len(matches) - mirrors,
-        "seed": research.seed,
-        "elo_boundaries": [f"{value:g}" for value in research.elo_boundaries],
         "parameters": asdict(settings),
         "interval_method": "Wilson",
         "winner_encoding": {"0": "player one", "1": "player two"},

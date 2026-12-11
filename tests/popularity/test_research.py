@@ -1,3 +1,4 @@
+import json
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -56,6 +57,12 @@ class ResearchTest(unittest.TestCase):
             frame.to_csv(source, index=False)
 
             research.run(source, queries, output, Settings())
+            summary = (output / "summary.md").read_text(encoding="utf-8")
+            manifest = json.loads((output / "run.json").read_text())
+            self.assertIn("Матчи: 3", summary)
+            self.assertIn("Goths", summary)
+            self.assertIn("50,00%", summary)
+            self.assertIn(manifest["source_sha256"], summary)
             totals = {
                 path.stem: int(pd.read_csv(path)["count"].sum())
                 for path in output.glob("*.csv")

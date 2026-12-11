@@ -34,11 +34,19 @@ class ResearchTest(unittest.TestCase):
                 source,
                 queries,
                 output,
-                Settings(),
-                parameters=WinrateSettings(minimum_matches=1),
+                Settings(seed=7),
+                parameters=WinrateSettings(confidence=0.8, minimum_matches=1),
                 figures=output / "figures",
             )
             self.assertEqual(len(list((output / "figures").glob("*.png"))), 4)
+            summary = (output / "summary.md").read_text(encoding="utf-8")
+            self.assertIn("Матчи без зеркал: 3", summary)
+            self.assertIn("Исключённые зеркала: 1", summary)
+            self.assertIn("50,00%", summary)
+            self.assertIn("figures/winrates.png", summary)
+            self.assertIn("Уилсона: 80%", summary)
+            self.assertIn("Seed: `7`", summary)
+            self.assertIn("n ≥ 1", summary)
 
             for name in ("overall", "by_map", "by_elo", "by_map_and_elo"):
                 with self.subTest(table=name):
@@ -54,7 +62,7 @@ class ResearchTest(unittest.TestCase):
             manifest = json.loads((output / "run.json").read_text())
             self.assertEqual(manifest["non_mirror_matches"], 3)
             self.assertEqual(manifest["excluded_mirrors"], 1)
-            self.assertEqual(manifest["parameters"]["confidence"], 0.95)
+            self.assertEqual(manifest["parameters"]["confidence"], 0.8)
             self.assertEqual(len(manifest["source_sha256"]), 64)
 
             broken = root / "queries"

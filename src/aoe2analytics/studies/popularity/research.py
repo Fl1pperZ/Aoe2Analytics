@@ -4,12 +4,19 @@ from tempfile import TemporaryDirectory
 
 import pandas as pd
 
-from aoe2analytics.shared import database, dataset, publication, verification
+from aoe2analytics.shared import (
+    database,
+    dataset,
+    provenance,
+    publication,
+    verification,
+)
 from aoe2analytics.shared.settings import Settings
 from aoe2analytics.studies.popularity import (
     comparison,
     metrics,
     stability,
+    summary,
     visualization,
 )
 
@@ -20,6 +27,8 @@ def run(
     output: Path,
     settings: Settings,
     figures: Path | None = None,
+    *,
+    report: Path | None = None,
 ) -> None:
     matches = dataset.load(source)
     participants = metrics.picks(matches)
@@ -28,11 +37,27 @@ def run(
 
     _verify(matches, results, queries, settings)
     checks = _robustness(matches, participants, main_map, settings)
+    record = provenance.describe(source, len(matches), settings)
+    record.update(participations=len(participants), mirrors_included=True)
 
     with TemporaryDirectory(prefix="aoe2-") as directory:
         staged = Path(directory)
         _save(results | checks, staged)
-        files = {path: output / path.name for path in staged.glob("*.csv")}
+        provenance.save(record, staged / "run.json")
+        files = {path: output / path.name for path in staged.iterdir()}
+        for name, target in (
+            ("summary.md", output / "summary.md"),
+            ("published.md", report),
+        ):
+            if target is not None:
+                path = staged / name
+                path.write_text(
+                    summary.render(
+                        matches, results | checks, record, target, figures
+                    ),
+                    encoding="utf-8",
+                )
+                files[path] = target
 
         if figures is not None:
             ranking = comparison.overall(results["popularity"])
