@@ -29,7 +29,7 @@ def wilson(
     return pd.DataFrame(
         {
             "win_rate": rate,
-            "lower": (center - margin).clip(0, 1),
-            "upper": (center + margin).clip(0, 1),
+            "lower": (center - margin).clip(0, 1).where(wins.ne(0), 0),
+            "upper": (center + margin).clip(0, 1).where(wins.ne(matches), 1),
         }
     )

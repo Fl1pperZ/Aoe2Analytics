@@ -6,6 +6,15 @@ from aoe2analytics.studies.winrates.intervals import wilson
 
 
 class IntervalsTest(unittest.TestCase):
+    def test_extreme_outcomes_have_exact_boundary_limits(self) -> None:
+        result = wilson(pd.Series([0, 5]), pd.Series([5, 5]), 0.95)
+
+        self.assertEqual(result["lower"].iloc[0], 0)
+        self.assertEqual(result["upper"].iloc[1], 1)
+        self.assertTrue(
+            result["win_rate"].between(result["lower"], result["upper"]).all()
+        )
+
     def test_wilson_limits_cover_balanced_and_extreme_outcomes(self) -> None:
         result = wilson(pd.Series([0, 5, 10]), pd.Series([10, 10, 10]), 0.95)
 
