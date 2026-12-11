@@ -1,9 +1,9 @@
 # AoE2 Analytics
 
-Исследование распространённости цивилизаций Age of Empires II
+Исследование популярности и винрейтов цивилизаций Age of Empires II
 на 224 599 матчах: Python/pandas, SQLite и воспроизводимые графики.
 
-**[Читать отчёт](reports/popularity.md)** · [Аудит данных](reports/audit.md)
+**[Популярность](reports/popularity.md)** · **[Винрейты](reports/winrates.md)** · [Аудит данных](reports/audit.md)
 
 Franks лидируют в целом с долей 9,88%, но состав цивилизаций различается
 по картам и Elo. На Four Lakes лидируют Japanese; доля Franks снижается
@@ -18,6 +18,7 @@ Franks лидируют в целом с долей 9,88%, но состав ц�
 ```shell
 uv sync --locked
 uv run aoe2analytics
+uv run aoe2analytics winrates
 ```
 
 Команда рассчитывает доли участий в целом, по картам и группам Elo.
@@ -25,10 +26,19 @@ uv run aoe2analytics
 завершается ошибкой. Дополнительно рассчитываются срез по Elo на крупнейшей
 карте и случайное разделение матчей для проверки устойчивости наблюдений.
 
+Аргумент `winrates` запускает второй вопрос: доли побед без зеркал
+в целом, по картам, Elo и совместно по карте и Elo, с 95% интервалами
+Уилсона и проверкой устойчивости. Команда без аргумента сохраняет
+прежнее поведение; первый вопрос можно также выбрать через `popularity`.
+
 Пять CSV сохраняются в `data/processed/popularity/` и не включаются в Git.
 Три графика сохраняются в `data/processed/popularity/figures/`.
 Опубликованные изображения в `reports/figures/` относятся к исходной выборке
 и отображаются прямо на GitHub. Новый запуск не меняет их и текст отчёта.
+
+Для винрейтов пять CSV, параметры запуска `run.json` и четыре графика
+сохраняются в `data/processed/winrates/`. Общий винрейт считается отдельно
+для каждой цивилизации; сумма столбца `matches` включает обе стороны матчей.
 
 Пути можно передать явно:
 
@@ -41,6 +51,7 @@ uv run aoe2analytics --data path/to/matches.csv --output path/to/results
 
 ```shell
 uv run aoe2analytics --figures reports/figures
+uv run aoe2analytics winrates --figures reports/figures
 ```
 
 CSV и графики подготавливаются перед заменой файлов. При ошибке замены
@@ -58,9 +69,15 @@ uv run check.py
 - `src/aoe2analytics/` — Python-пакет и точка входа CLI.
 - `src/aoe2analytics/comparison.py` — отбор срезов и данные для сравнений.
 - `src/aoe2analytics/visualization/` — отображение общего графика, карт и Elo.
+- `src/aoe2analytics/studies/winrates/` — отдельное исследование винрейтов:
+  расчёты, интервалы, сравнения, устойчивость и визуализация.
+- `src/aoe2analytics/verification.py` — общая сверка pandas и SQL.
+- `src/aoe2analytics/plotting.py` — общий стиль и сохранение графиков.
 - `sql/` — исполняемые аналитические запросы SQLite.
+- `sql/winrates/` — подготовка исходов и четыре среза винрейтов.
 - `tests/` — проверки основной аналитической логики на встроенном unittest.
 - `tests/sql/` — SQL-расчёты на общем модуле SQLite.
+- `tests/winrates/` — основные расчёты и полный запуск второго вопроса.
 - `reports/` — отчёты и ограничения исследования.
 - `reports/figures/` — готовые графики для чтения на GitHub.
 - `check.py` — единый запуск Ruff, проверки форматирования, mypy и тестов.
@@ -77,6 +94,12 @@ uv run check.py
 
 `Settings.seed` фиксирует разбиение для проверки устойчивости: матчи
 перемешиваются и делятся на две половины, оба участия остаются вместе.
+
+Параметры винрейтов находятся в `studies/winrates/settings.py`:
+`confidence=0.95`, `minimum_matches=200`, `top_civilizations=12`,
+`focus_civilizations=8`, `top_maps=5`. Порог выборки влияет только
+на отображение. Интервалы Elo и seed берутся из общих настроек.
+Для расчётов без файлов доступна функция `studies.winrates.analysis.calculate`.
 
 Границы должны строго возрастать и покрывать все рейтинги выборки.
 SQLite-база создаётся в памяти; данные и интервалы загружаются одной

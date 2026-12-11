@@ -14,7 +14,7 @@ from aoe2analytics.studies.winrates.comparison import Panel
 def plot(
     panels: Sequence[Panel], title: str, confidence: float, minimum: int
 ) -> Figure:
-    columns = min(len(panels), 3)
+    columns = min(len(panels), 2)
     rows = ceil(len(panels) / columns)
     width = 9 if columns == 1 else 6 * columns
     height = 7 if columns == 1 else 5.2 * rows
