@@ -18,3 +18,12 @@ def summarize(
         q25_minutes=durations.quantile(0.25),
         q75_minutes=durations.quantile(0.75),
     )
+
+
+def halves(matches: pd.DataFrame, seed: int) -> pd.DataFrame:
+    shuffled = matches.sample(frac=1, random_state=seed)
+    midpoint = len(shuffled) // 2
+    samples = ["A"] * midpoint + ["B"] * (len(shuffled) - midpoint)
+    return summarize(
+        shuffled.assign(sample=samples), ("sample", "map", "elo_group")
+    )

@@ -27,6 +27,7 @@ class SqlTest(unittest.TestCase):
         expected = {
             name: table[["matches", "mean_minutes", "median_minutes"]]
             for name, table in results.tables().items()
+            if name != "stability"
         }
         queries = Path(__file__).resolve().parents[2] / "sql/duration"
         with database.connect(

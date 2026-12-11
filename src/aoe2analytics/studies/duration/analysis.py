@@ -12,6 +12,7 @@ class Results:
     by_map: pd.DataFrame
     by_elo: pd.DataFrame
     by_map_and_elo: pd.DataFrame
+    stability: pd.DataFrame
     excluded_zeros: int
 
     def tables(self) -> dict[str, pd.DataFrame]:
@@ -20,6 +21,7 @@ class Results:
             "by_map": self.by_map,
             "by_elo": self.by_elo,
             "by_map_and_elo": self.by_map_and_elo,
+            "stability": self.stability,
         }
 
 
@@ -30,6 +32,7 @@ def calculate(matches: pd.DataFrame, settings: Settings) -> Results:
         by_map=metrics.summarize(prepared, ("map",)),
         by_elo=metrics.summarize(prepared, ("elo_group",)),
         by_map_and_elo=metrics.summarize(prepared, ("map", "elo_group")),
+        stability=metrics.halves(prepared, settings.seed),
         excluded_zeros=len(matches) - len(prepared),
     )
 

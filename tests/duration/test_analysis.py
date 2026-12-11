@@ -32,6 +32,14 @@ class AnalysisTest(unittest.TestCase):
             self.assertEqual(int(table["matches"].sum()), 4)
         pd.testing.assert_frame_equal(matches, original)
 
+        repeated = analysis.calculate(matches, Settings())
+        pd.testing.assert_frame_equal(results.stability, repeated.stability)
+        self.assertEqual(int(results.stability["matches"].sum()), 4)
+        self.assertEqual(
+            set(results.stability.index.get_level_values("sample")),
+            {"A", "B"},
+        )
+
     def test_invalid_durations_and_uncovered_ratings_fail(self) -> None:
         for value in (None, "bad", float("inf"), -1, 0):
             with self.subTest(duration=value):
