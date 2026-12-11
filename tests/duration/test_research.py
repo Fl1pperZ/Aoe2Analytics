@@ -11,6 +11,27 @@ from aoe2analytics.studies.duration import research
 
 
 class ResearchTest(unittest.TestCase):
+    def test_export_cannot_replace_the_source_dataset(self) -> None:
+        matches = pd.DataFrame(
+            {
+                "match_id": [1],
+                "map": ["Arabia"],
+                "elo": [900],
+                "p1_civ": ["Britons"],
+                "p2_civ": ["Goths"],
+                "duration": [60],
+            }
+        )
+        queries = Path(__file__).resolve().parents[2] / "sql/duration"
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "overall.csv"
+            matches.to_csv(source, index=False)
+            original = source.read_bytes()
+            with self.assertRaisesRegex(ValueError, "overwrite the source"):
+                research.run(source, queries, root, Settings())
+            self.assertEqual(source.read_bytes(), original)
+
     def test_verified_export_preserves_source_and_stops_on_sql_mismatch(
         self,
     ) -> None:

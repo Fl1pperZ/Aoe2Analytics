@@ -30,7 +30,7 @@ class CliTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("overwrite authored conclusions", result.stderr)
 
-    def test_default_run_refreshes_both_summaries_and_publication_links(
+    def test_default_run_refreshes_all_summaries_and_publication_links(
         self,
     ) -> None:
         matches = pd.DataFrame(
@@ -41,6 +41,7 @@ class CliTest(unittest.TestCase):
             ],
             columns=["match_id", "map", "elo", "p1_civ", "p2_civ", "winner"],
         )
+        matches = matches.assign(duration=[60, 120, 180])
         with TemporaryDirectory() as directory:
             root = Path(directory)
             source = root / "matches.csv"
@@ -63,11 +64,12 @@ class CliTest(unittest.TestCase):
                 capture_output=True,
                 timeout=30,
             )
-            for question in ("popularity", "winrates"):
+            for question in ("popularity", "winrates", "duration"):
                 with self.subTest(question=question):
                     local = root / "results" / question / "summary.md"
                     published = root / "summaries" / f"{question}.md"
                     self.assertTrue(local.exists())
                     content = published.read_text(encoding="utf-8")
                     self.assertIn(f"../figures/{question}.png", content)
-                    self.assertIn("Alpha\\|Beta", content)
+                    if question != "duration":
+                        self.assertIn("Alpha\\|Beta", content)

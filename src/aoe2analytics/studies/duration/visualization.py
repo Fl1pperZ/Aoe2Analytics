@@ -1,3 +1,4 @@
+from math import isinf
 from pathlib import Path
 
 import matplotlib as mpl
@@ -5,7 +6,7 @@ import pandas as pd
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 
-from aoe2analytics.shared import plotting
+from aoe2analytics.shared import markdown, plotting
 from aoe2analytics.studies.duration.comparison import Views
 
 
@@ -39,6 +40,7 @@ def _joint(views: Views) -> Figure:
         table = views.map_and_elo.loc[groups == name, :].droplevel("map")
         axis.set_title(str(name), loc="left", fontsize=12)
         _panel(axis, table)
+        axis.set_xlim(0, float(views.map_and_elo["q75_minutes"].max()) * 1.08)
     return figure
 
 
@@ -57,10 +59,8 @@ def _panel(axis: Axes, table: pd.DataFrame) -> None:
         markersize=5,
     )
     labels = [
-        f"{name} · n={int(size):,}".replace(",", " ")
-        for name, size in zip(
-            table.index.astype(str), table["matches"], strict=True
-        )
+        f"{_label(name)} · n={markdown.integer(int(size))}"
+        for name, size in zip(table.index, table["matches"], strict=True)
     ]
     axis.set_yticks(positions, labels=labels)
     axis.invert_yaxis()
@@ -69,3 +69,11 @@ def _panel(axis: Axes, table: pd.DataFrame) -> None:
     axis.grid(axis="x")
     axis.set_axisbelow(True)
     axis.margins(y=0.25)
+
+
+def _label(group: object) -> str:
+    if isinstance(group, pd.Interval):
+        if isinf(group.right):
+            return f"Elo ≥ {group.left:g}"
+        return f"Elo {group.left:g}–<{group.right:g}"
+    return str(group)

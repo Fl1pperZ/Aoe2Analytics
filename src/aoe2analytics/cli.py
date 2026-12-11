@@ -2,6 +2,7 @@ import argparse
 from pathlib import Path
 
 from aoe2analytics.shared.settings import Settings
+from aoe2analytics.studies.duration import research as duration
 from aoe2analytics.studies.popularity import research as popularity
 from aoe2analytics.studies.winrates import research as winrates
 
@@ -11,10 +12,15 @@ def main() -> None:
         description="Reproducible analysis of Age of Empires II matches.",
     )
     root = Path(__file__).resolve().parents[2]
+    studies = {
+        "popularity": popularity,
+        "winrates": winrates,
+        "duration": duration,
+    }
     parser.add_argument(
         "question",
         nargs="?",
-        choices=("all", "popularity", "winrates"),
+        choices=("all", *studies),
         default="all",
     )
     parser.add_argument(
@@ -32,7 +38,7 @@ def main() -> None:
             "Summary destination would overwrite authored conclusions"
         )
     questions = (
-        ("popularity", "winrates")
+        tuple(studies)
         if arguments.question == "all"
         else (arguments.question,)
     )
@@ -41,7 +47,7 @@ def main() -> None:
         output = arguments.output or root / "data/processed"
         if arguments.question == "all" or arguments.output is None:
             output = output / question
-        runner = winrates.run if question == "winrates" else popularity.run
+        runner = studies[question].run
         report = (
             arguments.summaries / f"{question}.md"
             if arguments.summaries is not None
