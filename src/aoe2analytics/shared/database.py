@@ -49,7 +49,7 @@ def _matches(connection: sqlite3.Connection, frame: pd.DataFrame) -> None:
             elo REAL NOT NULL,
             p1_civ TEXT NOT NULL,
             p2_civ TEXT NOT NULL,
-            winner INTEGER CHECK (winner IN (0, 1)),
+            winner INTEGER,
             duration REAL
         )
         """

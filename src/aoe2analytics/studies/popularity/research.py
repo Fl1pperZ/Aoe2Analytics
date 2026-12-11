@@ -80,4 +80,4 @@ def run(
                 }
             )
 
-        publication.save(files)
+        publication.save(files, source=source)

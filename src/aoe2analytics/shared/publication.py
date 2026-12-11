@@ -6,7 +6,13 @@ from shutil import copy2
 from tempfile import NamedTemporaryFile
 
 
-def save(files: Mapping[Path, Path]) -> None:
+def save(files: Mapping[Path, Path], *, source: Path | None = None) -> None:
+    destinations = [target.resolve() for target in files.values()]
+    if len(set(destinations)) != len(destinations):
+        raise ValueError("Duplicate publication destination")
+    if source is not None and source.resolve() in destinations:
+        raise ValueError("Output would overwrite the source dataset")
+
     with ExitStack() as stack:
         prepared = []
         retained: set[Path] = set()

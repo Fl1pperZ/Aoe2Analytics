@@ -83,6 +83,4 @@ def run(
                     for path in (staged / "figures").glob("*.png")
                 }
             )
-        if source.resolve() in {target.resolve() for target in files.values()}:
-            raise ValueError("Output would overwrite the source dataset")
-        publication.save(files)
+        publication.save(files, source=source)

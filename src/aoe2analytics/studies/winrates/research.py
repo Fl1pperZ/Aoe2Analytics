@@ -76,7 +76,7 @@ def run(
                     for path in (staged / "figures").glob("*.png")
                 }
             )
-        publication.save(files)
+        publication.save(files, source=source)
 
 
 def _manifest(
