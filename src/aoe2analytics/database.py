@@ -11,7 +11,9 @@ from aoe2analytics.settings import Settings
 
 @contextmanager
 def connect(
-    frame: pd.DataFrame, settings: Settings
+    frame: pd.DataFrame,
+    settings: Settings,
+    preparation: Path | None = None,
 ) -> Iterator[sqlite3.Connection]:
     boundaries = settings.elo_boundaries
     covered = frame["elo"].between(
@@ -25,6 +27,8 @@ def connect(
         with connection:
             _matches(connection, frame)
             _groups(connection, settings)
+            if preparation is not None:
+                connection.execute(preparation.read_text(encoding="utf-8"))
 
         connection.execute("PRAGMA query_only = ON")
         yield connection
@@ -44,15 +48,18 @@ def _matches(connection: sqlite3.Connection, frame: pd.DataFrame) -> None:
             map TEXT NOT NULL,
             elo REAL NOT NULL,
             p1_civ TEXT NOT NULL,
-            p2_civ TEXT NOT NULL
+            p2_civ TEXT NOT NULL,
+            winner INTEGER CHECK (winner IN (0, 1))
         )
         """
     )
-    records = frame[["match_id", "map", "elo", "p1_civ", "p2_civ"]]
+    records = frame.reindex(
+        columns=["match_id", "map", "elo", "p1_civ", "p2_civ", "winner"]
+    )
     connection.executemany(
         """
-        INSERT INTO matches (match_id, map, elo, p1_civ, p2_civ)
-        VALUES (?, ?, ?, ?, ?)
+        INSERT INTO matches (match_id, map, elo, p1_civ, p2_civ, winner)
+        VALUES (?, ?, ?, ?, ?, ?)
         """,
         records.itertuples(index=False, name=None),
     )

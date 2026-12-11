@@ -11,6 +11,7 @@ from aoe2analytics import (
     popularity,
     publication,
     stability,
+    verification,
     visualization,
 )
 from aoe2analytics.settings import Settings
@@ -78,12 +79,9 @@ def _verify(
     settings: Settings,
 ) -> None:
     with database.connect(matches, settings) as connection:
-        for name, expected in results.items():
-            actual = database.query(connection, queries / f"{name}.sql")
-            actual = _index(actual, expected, settings)
-
-            if not actual.sort_index().equals(expected.sort_index()):
-                raise ValueError(f"{name}: SQL and pandas results differ")
+        verification.check(
+            connection, results, queries, settings.elo_boundaries
+        )
 
 
 def _robustness(
@@ -109,25 +107,3 @@ def _save(results: Mapping[str, pd.DataFrame], output: Path) -> None:
 
     for name, result in results.items():
         result.to_csv(output / f"{name}.csv")
-
-
-def _index(
-    frame: pd.DataFrame,
-    expected: pd.DataFrame,
-    settings: Settings,
-) -> pd.DataFrame:
-    if "elo_group" in frame.columns:
-        if frame["elo_group"].isna().any():
-            raise ValueError("Elo boundaries must cover all ratings")
-
-        intervals = pd.IntervalIndex.from_breaks(
-            settings.elo_boundaries, closed="left"
-        )
-        frame = frame.assign(
-            elo_group=pd.Categorical.from_codes(
-                frame["elo_group"].to_numpy(),
-                dtype=pd.CategoricalDtype(intervals, ordered=True),
-            )
-        )
-
-    return frame.set_index(list(expected.index.names))
