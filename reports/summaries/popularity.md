@@ -25,7 +25,7 @@ Seed: `42`. Границы Elo: `[0, 1000, 1500, inf]`. Левая границ�
 | Vikings     | 14 668  | 3,27% |
 | Goths       | 14 026  | 3,12% |
 
-![popularity](<../figures/popularity.png>)
+![popularity](../figures/popularity.png)
 
 ## Крупнейшие карты
 
@@ -39,7 +39,7 @@ Seed: `42`. Границы Elo: `[0, 1000, 1500, inf]`. Левая границ�
 | Runestones | 5 725   | 2,55%       |
 | Golden Pit | 4 315   | 1,92%       |
 
-![popularity_by_map](<../figures/popularity_by_map.png>)
+![popularity_by_map](../figures/popularity_by_map.png)
 
 ## Группы Elo
 
@@ -49,7 +49,7 @@ Seed: `42`. Границы Elo: `[0, 1000, 1500, inf]`. Левая границ�
 | [1000.0, 1500.0) | 128 449 |
 | [1500.0, inf)    | 18 939  |
 
-![popularity_by_elo](<../figures/popularity_by_elo.png>)
+![popularity_by_elo](../figures/popularity_by_elo.png)
 
 ## Случайные половины
 

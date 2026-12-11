@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from urllib.parse import quote
 
 import pandas as pd
 
@@ -53,9 +54,10 @@ def figure(name: str, figures: Path | None, target: Path) -> str:
         return ""
     image = (figures / f"{name}.png").resolve()
     try:
-        reference = Path(
-            os.path.relpath(image, target.parent.resolve())
-        ).as_posix()
+        reference = quote(
+            Path(os.path.relpath(image, target.parent.resolve())).as_posix(),
+            safe="/",
+        )
     except ValueError:
         reference = image.as_uri()
-    return f"![{name}](<{reference}>)"
+    return f"![{name}]({reference})"

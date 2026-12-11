@@ -56,7 +56,7 @@ Seed: `42`. Границы Elo: `[0, 1000, 1500, inf]`. Левая границ�
 | Burmese     | 1 919  | 4 074  | 47,10%  | 45,57%   | 48,64%    |
 | Bohemians   | 1 323  | 2 644  | 50,04%  | 48,13%   | 51,94%    |
 
-![winrates](<../figures/winrates.png>)
+![winrates](../figures/winrates.png)
 
 ## Крупнейшие карты
 
@@ -68,7 +68,7 @@ Seed: `42`. Границы Elo: `[0, 1000, 1500, inf]`. Левая границ�
 | Runestones | 5 506   |
 | Golden Pit | 4 094   |
 
-![winrates_by_map](<../figures/winrates_by_map.png>)
+![winrates_by_map](../figures/winrates_by_map.png)
 
 ## Группы Elo
 
@@ -78,11 +78,11 @@ Seed: `42`. Границы Elo: `[0, 1000, 1500, inf]`. Левая границ�
 | [1000.0, 1500.0) | 121 635 |
 | [1500.0, inf)    | 17 518  |
 
-![winrates_by_elo](<../figures/winrates_by_elo.png>)
+![winrates_by_elo](../figures/winrates_by_elo.png)
 
 ## Elo на крупнейшей карте: Arabia
 
-![winrates_main_map_by_elo](<../figures/winrates_main_map_by_elo.png>)
+![winrates_main_map_by_elo](../figures/winrates_main_map_by_elo.png)
 
 ## Случайные половины
 
