@@ -4,8 +4,8 @@ from tempfile import TemporaryDirectory
 
 import pandas as pd
 
-from aoe2analytics import research
-from aoe2analytics.settings import Settings
+from aoe2analytics.shared.settings import Settings
+from aoe2analytics.studies.popularity import research
 
 
 class ResearchTest(unittest.TestCase):
@@ -17,7 +17,7 @@ class ResearchTest(unittest.TestCase):
             ],
             columns=["match_id", "map", "elo", "p1_civ", "p2_civ"],
         )
-        queries = Path(__file__).resolve().parents[1] / "sql"
+        queries = Path(__file__).resolve().parents[2] / "sql/popularity"
 
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -48,7 +48,7 @@ class ResearchTest(unittest.TestCase):
             ],
             columns=["match_id", "map", "elo", "p1_civ", "p2_civ"],
         )
-        queries = Path(__file__).resolve().parents[1] / "sql"
+        queries = Path(__file__).resolve().parents[2] / "sql/popularity"
 
         with TemporaryDirectory() as directory:
             source = Path(directory) / "matches.csv"

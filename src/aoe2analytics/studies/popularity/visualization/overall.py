@@ -1,7 +1,7 @@
 from matplotlib.figure import Figure
 from matplotlib.ticker import PercentFormatter
 
-from aoe2analytics.comparison import Ranking
+from aoe2analytics.studies.popularity.comparison import Ranking
 
 
 def plot(data: Ranking) -> Figure:

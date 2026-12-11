@@ -4,15 +4,15 @@ from pathlib import Path
 import pandas as pd
 from pandas.testing import assert_frame_equal
 
-from aoe2analytics import database
-from aoe2analytics.settings import Settings
+from aoe2analytics.shared import database
+from aoe2analytics.shared.settings import Settings
 
 
 class SqlEloTest(unittest.TestCase):
     def test_boundaries_assign_every_participation(self) -> None:
         path = (
             Path(__file__).resolve().parents[2]
-            / "sql"
+            / "sql/popularity"
             / "popularity_by_elo.sql"
         )
         frame = pd.DataFrame(

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from aoe2analytics.settings import Settings
+from aoe2analytics.shared.settings import Settings
 
 
 @contextmanager

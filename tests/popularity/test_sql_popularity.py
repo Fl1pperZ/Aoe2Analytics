@@ -4,13 +4,17 @@ from pathlib import Path
 import pandas as pd
 from pandas.testing import assert_frame_equal
 
-from aoe2analytics import database
-from aoe2analytics.settings import Settings
+from aoe2analytics.shared import database
+from aoe2analytics.shared.settings import Settings
 
 
 class SqlPopularityTest(unittest.TestCase):
     def test_mirror_matches_preserve_both_participations(self) -> None:
-        path = Path(__file__).resolve().parents[2] / "sql" / "popularity.sql"
+        path = (
+            Path(__file__).resolve().parents[2]
+            / "sql/popularity"
+            / "popularity.sql"
+        )
         frame = pd.DataFrame(
             [
                 [1, "Arabia", 1200, "Franks", "Britons"],

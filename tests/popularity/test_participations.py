@@ -3,7 +3,7 @@ import unittest
 import pandas as pd
 from pandas.testing import assert_frame_equal
 
-from aoe2analytics.popularity import picks
+from aoe2analytics.studies.popularity.metrics import picks
 
 
 class PicksTest(unittest.TestCase):

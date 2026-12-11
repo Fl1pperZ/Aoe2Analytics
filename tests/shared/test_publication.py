@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from aoe2analytics import publication
+from aoe2analytics.shared import publication
 
 
 class PublicationTest(unittest.TestCase):
@@ -30,7 +30,7 @@ class PublicationTest(unittest.TestCase):
             first.write_text("previous", encoding="utf-8")
 
             with (
-                patch("aoe2analytics.publication.os.replace", new=fail),
+                patch("aoe2analytics.shared.publication.os.replace", new=fail),
                 self.assertRaises(OSError),
             ):
                 publication.save({source: first, copy: second})

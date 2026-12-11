@@ -4,15 +4,15 @@ from pathlib import Path
 import pandas as pd
 from pandas.testing import assert_frame_equal
 
-from aoe2analytics import database
-from aoe2analytics.settings import Settings
+from aoe2analytics.shared import database
+from aoe2analytics.shared.settings import Settings
 
 
 class SqlMapTest(unittest.TestCase):
     def test_shares_use_participations_on_each_map(self) -> None:
         path = (
             Path(__file__).resolve().parents[2]
-            / "sql"
+            / "sql/popularity"
             / "popularity_by_map.sql"
         )
         frame = pd.DataFrame(

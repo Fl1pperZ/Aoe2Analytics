@@ -2,8 +2,8 @@ import unittest
 
 import pandas as pd
 
-from aoe2analytics import comparison, popularity
-from aoe2analytics.settings import Settings
+from aoe2analytics.shared.settings import Settings
+from aoe2analytics.studies.popularity import comparison, metrics
 
 
 class ComparisonTest(unittest.TestCase):
@@ -15,10 +15,10 @@ class ComparisonTest(unittest.TestCase):
             ],
             columns=["match_id", "map", "elo", "p1_civ", "p2_civ"],
         )
-        participants = popularity.picks(matches)
+        participants = metrics.picks(matches)
         settings = Settings()
-        overall = popularity.overall(participants)
-        grouped = popularity.by_elo(participants, settings.elo_boundaries)
+        overall = metrics.overall(participants)
+        grouped = metrics.by_elo(participants, settings.elo_boundaries)
         panels = comparison.elo(overall, grouped, grouped, "Arabia", settings)
 
         for panel in panels:
@@ -26,7 +26,5 @@ class ComparisonTest(unittest.TestCase):
             self.assertTrue(panel.shares.iloc[:, 2].isna().all())
             self.assertEqual(panel.matches.tolist(), [1, 1, 0])
 
-        maps = comparison.maps(
-            matches, overall, popularity.by_map(participants)
-        )
+        maps = comparison.maps(matches, overall, metrics.by_map(participants))
         self.assertEqual(maps.shares.iloc[0, 0], 0.5)

@@ -2,9 +2,13 @@ from pathlib import Path
 
 import matplotlib as mpl
 
-from aoe2analytics import plotting
-from aoe2analytics.comparison import EloPanel, MapComparison, Ranking
-from aoe2analytics.visualization import elo, maps, overall
+from aoe2analytics.shared import plotting
+from aoe2analytics.studies.popularity.comparison import (
+    EloPanel,
+    MapComparison,
+    Ranking,
+)
+from aoe2analytics.studies.popularity.visualization import elo, maps, overall
 
 
 def save(

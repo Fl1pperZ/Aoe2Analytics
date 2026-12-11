@@ -2,7 +2,7 @@ from pathlib import Path
 
 import matplotlib as mpl
 
-from aoe2analytics import plotting
+from aoe2analytics.shared import plotting
 from aoe2analytics.studies.winrates.comparison import Views
 from aoe2analytics.studies.winrates.settings import Settings
 from aoe2analytics.studies.winrates.visualization import forest

@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from aoe2analytics import database
-from aoe2analytics.settings import Settings
+from aoe2analytics.shared import database
+from aoe2analytics.shared.settings import Settings
 
 
 class SqlTest(unittest.TestCase):

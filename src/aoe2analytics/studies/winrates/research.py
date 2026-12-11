@@ -6,8 +6,8 @@ from tempfile import TemporaryDirectory
 
 import pandas as pd
 
-from aoe2analytics import database, dataset, publication, verification
-from aoe2analytics.settings import Settings as ResearchSettings
+from aoe2analytics.shared import database, dataset, publication, verification
+from aoe2analytics.shared.settings import Settings as ResearchSettings
 from aoe2analytics.studies.winrates import analysis, comparison, visualization
 from aoe2analytics.studies.winrates.settings import Settings
 

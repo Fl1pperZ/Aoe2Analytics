@@ -5,7 +5,7 @@ from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.image import AxesImage
 
-from aoe2analytics.comparison import MapComparison
+from aoe2analytics.studies.popularity.comparison import MapComparison
 
 
 def plot(data: MapComparison) -> Figure:

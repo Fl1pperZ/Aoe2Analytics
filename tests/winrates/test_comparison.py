@@ -2,7 +2,7 @@ import unittest
 
 import pandas as pd
 
-from aoe2analytics.settings import Settings as ResearchSettings
+from aoe2analytics.shared.settings import Settings as ResearchSettings
 from aoe2analytics.studies.winrates import analysis, comparison
 from aoe2analytics.studies.winrates.settings import Settings
 

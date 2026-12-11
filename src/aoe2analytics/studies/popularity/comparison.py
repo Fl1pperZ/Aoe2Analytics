@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 import pandas as pd
 
-from aoe2analytics.settings import Settings
+from aoe2analytics.shared.settings import Settings
 
 
 @dataclass(frozen=True)

@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 import pandas as pd
 
-from aoe2analytics.settings import Settings as ResearchSettings
+from aoe2analytics.shared.settings import Settings as ResearchSettings
 from aoe2analytics.studies.winrates import metrics, outcomes, stability
 from aoe2analytics.studies.winrates.settings import Settings
 

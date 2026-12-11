@@ -1,8 +1,8 @@
 import argparse
 from pathlib import Path
 
-from aoe2analytics import research
-from aoe2analytics.settings import Settings
+from aoe2analytics.shared.settings import Settings
+from aoe2analytics.studies.popularity import research as popularity
 from aoe2analytics.studies.winrates import research as winrates
 
 
@@ -24,10 +24,10 @@ def main() -> None:
     parser.add_argument("--figures", type=Path)
     arguments = parser.parse_args()
     output = arguments.output or root / "data/processed" / arguments.question
-    queries = root / "sql"
-    runner = winrates.run if arguments.question == "winrates" else research.run
-    if arguments.question == "winrates":
-        queries = queries / "winrates"
+    queries = root / "sql" / arguments.question
+    runner = (
+        winrates.run if arguments.question == "winrates" else popularity.run
+    )
 
     runner(
         arguments.data,

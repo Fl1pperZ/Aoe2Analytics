@@ -66,18 +66,15 @@ uv run check.py
 
 ## Структура
 
-- `src/aoe2analytics/` — Python-пакет и точка входа CLI.
-- `src/aoe2analytics/comparison.py` — отбор срезов и данные для сравнений.
-- `src/aoe2analytics/visualization/` — отображение общего графика, карт и Elo.
-- `src/aoe2analytics/studies/winrates/` — отдельное исследование винрейтов:
-  расчёты, интервалы, сравнения, устойчивость и визуализация.
-- `src/aoe2analytics/verification.py` — общая сверка pandas и SQL.
-- `src/aoe2analytics/plotting.py` — общий стиль и сохранение графиков.
-- `sql/` — исполняемые аналитические запросы SQLite.
-- `sql/winrates/` — подготовка исходов и четыре среза винрейтов.
-- `tests/` — проверки основной аналитической логики на встроенном unittest.
-- `tests/sql/` — SQL-расчёты на общем модуле SQLite.
-- `tests/winrates/` — основные расчёты и полный запуск второго вопроса.
+- `src/aoe2analytics/cli.py` — выбор исследования и точка входа.
+- `src/aoe2analytics/shared/` — данные, аудит, SQLite, общие настройки,
+  сверка расчётов, стиль графиков и сохранение файлов.
+- `src/aoe2analytics/studies/popularity/` — популярность цивилизаций.
+- `src/aoe2analytics/studies/winrates/` — винрейты и доверительные интервалы.
+- В каждом исследовании свои расчёты, сравнения, устойчивость и визуализация.
+- `sql/popularity/`, `sql/winrates/` — SQL-запросы соответствующих вопросов.
+- `tests/shared/`, `tests/popularity/`, `tests/winrates/` — тесты общих
+  модулей и каждого исследования на встроенном unittest.
 - `reports/` — отчёты и ограничения исследования.
 - `reports/figures/` — готовые графики для чтения на GitHub.
 - `check.py` — единый запуск Ruff, проверки форматирования, mypy и тестов.
@@ -88,7 +85,7 @@ uv run check.py
 ## Параметры исследования
 
 Границы групп Elo задаются в классе `Settings` в
-`src/aoe2analytics/settings.py`: `[0, 1000)`, `[1000, 1500)` и `[1500, ∞)`.
+`src/aoe2analytics/shared/settings.py`: `[0, 1000)`, `[1000, 1500)` и `[1500, ∞)`.
 Левая граница включается, правая — нет. Это условные группы для сравнения,
 а не официальные ранги. Elo в данных — средний рейтинг участников матча.
 

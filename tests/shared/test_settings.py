@@ -1,6 +1,6 @@
 import unittest
 
-from aoe2analytics.settings import Settings
+from aoe2analytics.shared.settings import Settings
 
 
 class SettingsTest(unittest.TestCase):

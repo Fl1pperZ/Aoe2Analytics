@@ -2,8 +2,8 @@ import unittest
 
 import pandas as pd
 
-from aoe2analytics.settings import Settings
-from aoe2analytics.stability import halves
+from aoe2analytics.shared.settings import Settings
+from aoe2analytics.studies.popularity.stability import halves
 
 
 class StabilityTest(unittest.TestCase):

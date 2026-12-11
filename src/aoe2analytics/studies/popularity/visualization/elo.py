@@ -7,7 +7,7 @@ from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.ticker import PercentFormatter
 
-from aoe2analytics.comparison import EloPanel
+from aoe2analytics.studies.popularity.comparison import EloPanel
 
 COLORS = ("#28658C", "#B16C39", "#387D70", "#82689F", "#6B7E3D")
 

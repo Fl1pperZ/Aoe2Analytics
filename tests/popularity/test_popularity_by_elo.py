@@ -2,7 +2,7 @@ import unittest
 
 import pandas as pd
 
-from aoe2analytics.popularity import by_elo
+from aoe2analytics.studies.popularity.metrics import by_elo
 
 
 class EloTest(unittest.TestCase):

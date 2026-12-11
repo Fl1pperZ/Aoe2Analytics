@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from aoe2analytics import database
+from aoe2analytics.shared import database
 
 
 def check(

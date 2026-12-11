@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 
 import pandas as pd
 
-from aoe2analytics import dataset
+from aoe2analytics.shared import dataset
 
 
 class DatasetTest(unittest.TestCase):

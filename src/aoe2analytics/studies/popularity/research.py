@@ -4,17 +4,14 @@ from tempfile import TemporaryDirectory
 
 import pandas as pd
 
-from aoe2analytics import (
+from aoe2analytics.shared import database, dataset, publication, verification
+from aoe2analytics.shared.settings import Settings
+from aoe2analytics.studies.popularity import (
     comparison,
-    database,
-    dataset,
-    popularity,
-    publication,
+    metrics,
     stability,
-    verification,
     visualization,
 )
-from aoe2analytics.settings import Settings
 
 
 def run(
@@ -25,7 +22,7 @@ def run(
     figures: Path | None = None,
 ) -> None:
     matches = dataset.load(source)
-    participants = popularity.picks(matches)
+    participants = metrics.picks(matches)
     results = _results(participants, settings)
     main_map = str(matches["map"].value_counts().index[0])
 
@@ -64,9 +61,9 @@ def _results(
     participants: pd.DataFrame, settings: Settings
 ) -> dict[str, pd.DataFrame]:
     return {
-        "popularity": popularity.overall(participants),
-        "popularity_by_map": popularity.by_map(participants),
-        "popularity_by_elo": popularity.by_elo(
+        "popularity": metrics.overall(participants),
+        "popularity_by_map": metrics.by_map(participants),
+        "popularity_by_elo": metrics.by_elo(
             participants, settings.elo_boundaries
         ),
     }
@@ -93,7 +90,7 @@ def _robustness(
     selected = participants[participants["map"].eq(main_map)]
 
     return {
-        "popularity_by_elo_main_map": popularity.by_elo(
+        "popularity_by_elo_main_map": metrics.by_elo(
             selected, settings.elo_boundaries
         ),
         "stability": stability.halves(matches, settings).set_index(

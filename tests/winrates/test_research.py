@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 
 import pandas as pd
 
-from aoe2analytics.settings import Settings
+from aoe2analytics.shared.settings import Settings
 from aoe2analytics.studies.winrates import research
 from aoe2analytics.studies.winrates.settings import Settings as WinrateSettings
 
