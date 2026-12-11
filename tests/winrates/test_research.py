@@ -8,6 +8,7 @@ import pandas as pd
 
 from aoe2analytics.settings import Settings
 from aoe2analytics.studies.winrates import research
+from aoe2analytics.studies.winrates.settings import Settings as WinrateSettings
 
 
 class ResearchTest(unittest.TestCase):
@@ -29,7 +30,15 @@ class ResearchTest(unittest.TestCase):
             source = root / "matches.csv"
             output = root / "results"
             matches.to_csv(source, index=False)
-            research.run(source, queries, output, Settings())
+            research.run(
+                source,
+                queries,
+                output,
+                Settings(),
+                parameters=WinrateSettings(minimum_matches=1),
+                figures=output / "figures",
+            )
+            self.assertEqual(len(list((output / "figures").glob("*.png"))), 4)
 
             for name in ("overall", "by_map", "by_elo", "by_map_and_elo"):
                 with self.subTest(table=name):

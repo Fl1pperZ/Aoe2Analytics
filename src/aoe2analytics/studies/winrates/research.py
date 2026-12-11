@@ -8,7 +8,7 @@ import pandas as pd
 
 from aoe2analytics import database, dataset, publication, verification
 from aoe2analytics.settings import Settings as ResearchSettings
-from aoe2analytics.studies.winrates import analysis
+from aoe2analytics.studies.winrates import analysis, comparison, visualization
 from aoe2analytics.studies.winrates.settings import Settings
 
 
@@ -17,6 +17,8 @@ def run(
     queries: Path,
     output: Path,
     research: ResearchSettings,
+    figures: Path | None = None,
+    *,
     parameters: Settings | None = None,
 ) -> None:
     settings = parameters or Settings()
@@ -43,9 +45,19 @@ def run(
             json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
-        publication.save(
-            {path: output / path.name for path in staged.iterdir()}
-        )
+        files = {path: output / path.name for path in staged.iterdir()}
+        if figures is not None:
+            views = comparison.prepare(
+                results, settings, research.elo_boundaries
+            )
+            visualization.save(views, settings, staged / "figures")
+            files.update(
+                {
+                    path: figures / path.name
+                    for path in (staged / "figures").glob("*.png")
+                }
+            )
+        publication.save(files)
 
 
 def _manifest(
