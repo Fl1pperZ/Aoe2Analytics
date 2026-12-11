@@ -70,9 +70,9 @@ def elo(
 ) -> tuple[Panel, ...]:
     distribution = results.by_elo
     if map_name is not None:
-        maps = results.by_map_and_elo.index.get_level_values("map")
+        map_names = results.by_map_and_elo.index.get_level_values("map")
         distribution = results.by_map_and_elo.loc[
-            maps == map_name, :
+            map_names == map_name, :
         ].droplevel("map")
     names = _leaders(results.overall, settings.focus_civilizations)
     groups = distribution.index.get_level_values("elo_group")

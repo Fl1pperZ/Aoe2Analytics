@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from collections.abc import Mapping
 from functools import partial
 from pathlib import Path
@@ -5,12 +7,13 @@ from pathlib import Path
 import pandas as pd
 
 from aoe2analytics.shared import markdown
+from aoe2analytics.shared.provenance import Record
 
 
 def render(
     matches: pd.DataFrame,
     tables: Mapping[str, pd.DataFrame],
-    record: dict[str, object],
+    record: Record,
     target: Path,
     figures: Path | None,
 ) -> str:
@@ -61,11 +64,12 @@ def _distribution(frame: pd.DataFrame) -> str:
 
 
 def _maps(matches: pd.DataFrame) -> str:
-    sizes = matches["map"].value_counts().head(5)
+    sizes: pd.Series[int] = matches["map"].value_counts().head(5).astype(int)
+    shares: pd.Series[float] = (sizes / len(matches)).astype(float)
     display = (
         sizes.rename("matches")
         .to_frame()
-        .assign(share=(sizes / len(matches)).map(markdown.percent))
+        .assign(share=shares.map(markdown.percent))
         .reset_index(names="map")
     )
     display["matches"] = display["matches"].map(markdown.integer)
@@ -81,8 +85,13 @@ def _maps(matches: pd.DataFrame) -> str:
 
 
 def _groups(frame: pd.DataFrame) -> str:
-    sizes = frame.groupby(level="elo_group", observed=True)["count"].sum()
-    display = (sizes.astype(int) // 2).map(markdown.integer).rename("Матчи")
+    sizes: pd.Series[int] = (
+        frame.groupby(level="elo_group", observed=True)["count"]
+        .sum()
+        .astype(int)
+    )
+    counts: pd.Series[int] = (sizes // 2).astype(int)
+    display = counts.map(markdown.integer).rename("Матчи")
     return markdown.table(
         display.reset_index().rename(columns={"elo_group": "Elo"})
     )

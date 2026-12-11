@@ -38,12 +38,16 @@ def run(
     _verify(matches, results, queries, settings)
     checks = _robustness(matches, participants, main_map, settings)
     record = provenance.describe(source, len(matches), settings)
-    record.update(participations=len(participants), mirrors_included=True)
+    manifest = {
+        **record,
+        "participations": len(participants),
+        "mirrors_included": True,
+    }
 
     with TemporaryDirectory(prefix="aoe2-") as directory:
         staged = Path(directory)
         _save(results | checks, staged)
-        provenance.save(record, staged / "run.json")
+        provenance.save(manifest, staged / "run.json")
         files = {path: output / path.name for path in staged.iterdir()}
         for name, target in (
             ("summary.md", output / "summary.md"),

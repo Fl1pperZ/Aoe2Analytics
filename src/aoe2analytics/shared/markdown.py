@@ -1,8 +1,9 @@
-import json
 import os
 from pathlib import Path
 
 import pandas as pd
+
+from aoe2analytics.shared.provenance import Record
 
 
 def integer(value: int) -> str:
@@ -23,8 +24,7 @@ def table(frame: pd.DataFrame) -> str:
         max(3, *(len(row[index]) for row in rows))
         for index in range(len(frame.columns))
     ]
-    rows.insert(1, ["-" * width for width in widths])
-    return "\n".join(
+    lines = [
         "| "
         + " | ".join(
             value.ljust(width)
@@ -32,14 +32,18 @@ def table(frame: pd.DataFrame) -> str:
         )
         + " |"
         for row in rows
+    ]
+    lines.insert(
+        1, "|" + "|".join("-" * (width + 2) for width in widths) + "|"
     )
+    return "\n".join(lines)
 
 
-def parameters(record: dict[str, object]) -> str:
-    boundaries = json.dumps(record["elo_boundaries"], ensure_ascii=False)
+def parameters(record: Record) -> str:
+    boundaries = ", ".join(record["elo_boundaries"])
     return (
         f"SHA-256 исходника: `{record['source_sha256']}`.\n\n"
-        f"Seed: `{record['seed']}`. Границы Elo: `{boundaries}`. "
+        f"Seed: `{record['seed']}`. Границы Elo: `[{boundaries}]`. "
         "Левая граница включена, правая исключена."
     )
 

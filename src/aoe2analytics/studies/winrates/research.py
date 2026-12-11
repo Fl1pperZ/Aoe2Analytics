@@ -50,7 +50,8 @@ def run(
         staged = Path(directory)
         for name, table in results.tables().items():
             table.to_csv(staged / f"{name}.csv")
-        manifest = _manifest(source, matches, research, settings)
+        record = provenance.describe(source, len(matches), research)
+        manifest = _manifest(record, matches, settings)
         provenance.save(manifest, staged / "run.json")
         files = {path: output / path.name for path in staged.iterdir()}
         for name, target in (
@@ -60,9 +61,7 @@ def run(
             if target is not None:
                 path = staged / name
                 path.write_text(
-                    summary.render(
-                        results, manifest, settings, target, figures
-                    ),
+                    summary.render(results, record, settings, target, figures),
                     encoding="utf-8",
                 )
                 files[path] = target
@@ -81,14 +80,14 @@ def run(
 
 
 def _manifest(
-    source: Path,
+    record: provenance.Record,
     matches: pd.DataFrame,
-    research: ResearchSettings,
     settings: Settings,
 ) -> dict[str, object]:
     mirrors = int(matches["p1_civ"].eq(matches["p2_civ"]).sum())
 
-    return provenance.describe(source, len(matches), research) | {
+    return {
+        **record,
         "excluded_mirrors": mirrors,
         "non_mirror_matches": len(matches) - mirrors,
         "parameters": asdict(settings),

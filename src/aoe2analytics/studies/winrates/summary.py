@@ -1,16 +1,19 @@
+from __future__ import annotations
+
 from functools import partial
 from pathlib import Path
 
 import pandas as pd
 
 from aoe2analytics.shared import markdown
+from aoe2analytics.shared.provenance import Record
 from aoe2analytics.studies.winrates.analysis import Results
 from aoe2analytics.studies.winrates.settings import Settings
 
 
 def render(
     results: Results,
-    record: dict[str, object],
+    record: Record,
     settings: Settings,
     target: Path,
     figures: Path | None,
@@ -18,18 +21,20 @@ def render(
     ranking = results.overall.sort_values(
         ["matches", "civilization"], ascending=[False, True]
     )
-    maps = (
-        results.by_map.groupby(level="map")["matches"].sum().astype(int) // 2
+    maps = results.by_map.groupby(level="map").agg(matches=("matches", "sum"))
+    maps["matches"] = (maps["matches"] // 2).astype(int)
+    maps = maps.sort_index().sort_values(
+        "matches", ascending=False, kind="stable"
     )
-    maps = maps.sort_index().sort_values(ascending=False, kind="stable")
-    sizes = maps.head(settings.top_maps).map(markdown.integer).rename("Матчи")
-    maps_table = sizes.reset_index().rename(columns={"map": "Карта"})
-    elo = (
+    sizes: pd.Series[int] = maps["matches"].head(settings.top_maps).astype(int)
+    maps_table = sizes.map(markdown.integer).rename("Матчи").reset_index()
+    maps_table = maps_table.rename(columns={"map": "Карта"})
+    counts: pd.Series[int] = (
         results.by_elo.groupby(level="elo_group", observed=True)["matches"]
         .sum()
         .astype(int)
-        // 2
     )
+    elo: pd.Series[int] = (counts // 2).astype(int)
     groups = elo.map(markdown.integer).rename("Матчи").reset_index()
     groups = groups.rename(columns={"elo_group": "Elo"})
     halves = results.stability.reset_index()
@@ -41,14 +46,14 @@ def render(
         :,
     ].drop(columns=["scope", "group"])
     image = partial(markdown.figure, figures=figures, target=target)
+    matches = int(results.overall["matches"].sum()) // 2
+    mirrors = record["source_matches"] - matches
     sections = [
         "# Винрейты цивилизаций: расчётная сводка",
         "Файл формируется программно. Авторские выводы хранятся отдельно.",
         markdown.parameters(record),
-        (
-            f"Матчи без зеркал: {record['non_mirror_matches']:,}. "
-            f"Исключённые зеркала: {record['excluded_mirrors']:,}."
-        ).replace(",", " "),
+        f"Матчи без зеркал: {markdown.integer(matches)}. "
+        f"Исключённые зеркала: {markdown.integer(mirrors)}.",
         f"Метрика: победы / матчи цивилизации против других цивилизаций. "
         f"Интервалы Уилсона: {settings.confidence:.0%}. "
         f"Порог отображения на графиках: n ≥ {settings.minimum_matches}.",

@@ -1,13 +1,20 @@
 import hashlib
 import json
+from collections.abc import Mapping
 from pathlib import Path
+from typing import TypedDict
 
 from aoe2analytics.shared.settings import Settings
 
 
-def describe(
-    source: Path, matches: int, settings: Settings
-) -> dict[str, object]:
+class Record(TypedDict):
+    source_sha256: str
+    source_matches: int
+    seed: int
+    elo_boundaries: list[str]
+
+
+def describe(source: Path, matches: int, settings: Settings) -> Record:
     with source.open("rb") as file:
         digest = hashlib.file_digest(file, "sha256").hexdigest()
 
@@ -19,8 +26,8 @@ def describe(
     }
 
 
-def save(record: dict[str, object], path: Path) -> None:
+def save(record: Mapping[str, object], path: Path) -> None:
     path.write_text(
-        json.dumps(record, ensure_ascii=False, indent=2) + "\n",
+        json.dumps(dict(record), ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )

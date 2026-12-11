@@ -12,7 +12,7 @@ def halves(
 
     shuffled = identifiers.sample(frac=1, random_state=seed)
     midpoint = len(shuffled) // 2
-    tables = []
+    tables: list[pd.DataFrame] = []
 
     for name, selected in (
         ("A", shuffled.iloc[:midpoint]),
@@ -34,6 +34,5 @@ def halves(
                 result["group"] = "all"
             tables.append(result.assign(sample=name, scope=scope))
 
-    return pd.concat(tables, ignore_index=True).set_index(
-        ["sample", "scope", "group", "civilization"]
-    )
+    combined: pd.DataFrame = pd.concat(tables, ignore_index=True)
+    return combined.set_index(["sample", "scope", "group", "civilization"])
