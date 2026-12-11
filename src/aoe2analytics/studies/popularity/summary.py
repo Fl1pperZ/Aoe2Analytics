@@ -74,11 +74,11 @@ def _distribution(frame: pd.DataFrame) -> str:
 
 
 def _maps(sizes: pd.Series[int], total: int) -> str:
-    shares: pd.Series[float] = (sizes / total).astype(float)
+    shares: pd.Series[str] = sizes.div(total).map(markdown.percent)
     display = (
         sizes.rename("matches")
         .to_frame()
-        .assign(share=shares.map(markdown.percent))
+        .assign(share=shares)
         .reset_index(names="map")
     )
     display["matches"] = display["matches"].map(markdown.integer)
@@ -99,7 +99,7 @@ def _groups(frame: pd.DataFrame) -> str:
         .sum()
         .astype(int)
     )
-    counts: pd.Series[int] = (sizes // 2).astype(int)
+    counts: pd.Series[int] = sizes.floordiv(2).map(int)
     display = counts.map(markdown.integer).rename("Матчи")
     return markdown.table(
         display.reset_index().rename(columns={"elo_group": "Elo"})

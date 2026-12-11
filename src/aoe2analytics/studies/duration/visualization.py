@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from math import isinf
 from pathlib import Path
 
@@ -71,9 +73,9 @@ def _panel(axis: Axes, table: pd.DataFrame) -> None:
     axis.margins(y=0.25)
 
 
-def _label(group: object) -> str:
+def _label(group: str | pd.Interval[float]) -> str:
     if isinstance(group, pd.Interval):
         if isinf(group.right):
             return f"Elo ≥ {group.left:g}"
         return f"Elo {group.left:g}–<{group.right:g}"
-    return str(group)
+    return group

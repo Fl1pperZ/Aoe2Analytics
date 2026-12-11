@@ -45,7 +45,12 @@ def prepare(
     settings: Settings,
     boundaries: Sequence[float],
 ) -> Views:
-    sizes = results.by_map.groupby(level="map")["count"].sum() // 2
+    sizes: pd.Series[int] = (
+        results.by_map.groupby(level="map")["count"]
+        .sum()
+        .floordiv(2)
+        .astype(int)
+    )
     sizes = sizes.sort_index().sort_values(ascending=False, kind="stable")
     distribution = results.overall.head(settings.top_civilizations)
     halves = results.stability

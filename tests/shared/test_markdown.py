@@ -9,6 +9,18 @@ from aoe2analytics.shared import markdown
 
 
 class MarkdownTest(unittest.TestCase):
+    def test_link_preserves_readable_heading_anchor(self) -> None:
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            link = markdown.link(
+                "Запуск",
+                root / "README.md",
+                root / "reports/summary.md",
+                anchor="запуск",
+            )
+
+        self.assertEqual(link, "[Запуск](../README.md#запуск)")
+
     def test_figure_uses_plain_relative_url_with_escaped_path(self) -> None:
         with TemporaryDirectory() as directory:
             root = Path(directory)

@@ -74,7 +74,7 @@ def link(label: str, source: Path, target: Path, anchor: str = "") -> str:
     except ValueError:
         reference = source.resolve().as_uri()
     if anchor:
-        reference += f"#{quote(anchor)}"
+        reference += f"#{anchor}"
     return f"[{label}]({reference})"
 
 

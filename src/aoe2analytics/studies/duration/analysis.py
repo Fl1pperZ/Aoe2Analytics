@@ -38,7 +38,7 @@ def calculate(matches: pd.DataFrame, settings: Settings) -> Results:
 
 
 def _prepare(matches: pd.DataFrame, settings: Settings) -> pd.DataFrame:
-    if "duration" not in matches:
+    if "duration" not in matches.columns:
         raise ValueError("Missing match column: duration")
     durations = matches["duration"]
     if not pd.api.types.is_numeric_dtype(durations):
