@@ -24,9 +24,14 @@ uv run aoe2analytics
 ```
 
 Команда пересчитывает все три вопроса и сверяет основные расчёты с SQL.
-Результаты создаются локально в `data/processed/<вопрос>/`:
-CSV, `summary.md`, параметры `run.json` и графики в `figures/`.
-Эта папка не включается в Git.
+Результаты создаются локально в папках:
+
+- `data/processed/popularity/` — популярность;
+- `data/processed/winrates/` — винрейты;
+- `data/processed/duration/` — длительность.
+
+В каждой папке — CSV, `summary.md`, параметры `run.json` и графики в `figures/`.
+Эти результаты не включаются в Git.
 
 Для отдельного исследования:
 
@@ -36,10 +41,10 @@ uv run aoe2analytics winrates
 uv run aoe2analytics duration
 ```
 
-Для своего CSV и папки результатов:
+Например, для анализа файла `matches.csv` из корня проекта:
 
 ```shell
-uv run aoe2analytics --data path/to/matches.csv --output path/to/results
+uv run aoe2analytics --data matches.csv --output results
 ```
 
 При общем запуске `--output` задаёт корень с подпапками вопросов,
@@ -66,7 +71,7 @@ Ruff, проверка форматирования, mypy и тесты. Эта 
 
 ## Код и настройки
 
-[Исследования](src/aoe2analytics/studies/) · [SQL](sql/) · [Тесты](tests/)
+[Исследования](src/aoe2analytics/studies) · [SQL](sql) · [Тесты](tests)
 
 Границы Elo и seed: [общие настройки](src/aoe2analytics/shared/settings.py).
 Elo — средний рейтинг участников матча; группы условные.
