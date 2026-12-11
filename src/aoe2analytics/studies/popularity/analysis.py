@@ -27,7 +27,8 @@ class Results:
 
 def calculate(matches: pd.DataFrame, settings: Settings) -> Results:
     participants = metrics.picks(matches)
-    main_map = str(matches["map"].value_counts().index[0])
+    sizes = matches["map"].value_counts().sort_index()
+    main_map = str(sizes.sort_values(ascending=False, kind="stable").index[0])
     selected = participants.loc[participants["map"].eq(main_map), :]
 
     return Results(

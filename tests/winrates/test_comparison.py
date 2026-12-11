@@ -25,5 +25,6 @@ class ComparisonTest(unittest.TestCase):
         self.assertEqual(panels[0].table.index.tolist(), ["Britons", "Franks"])
         self.assertTrue(panels[1].table.empty)
         self.assertTrue(panels[2].table.empty)
-        self.assertEqual(comparison.main_map(results.by_map), "Arabia")
+        views = comparison.prepare(results, settings, research.elo_boundaries)
+        self.assertEqual(views.main_map, "Arabia")
         self.assertEqual(int(results.by_elo["matches"].sum()), 6)

@@ -1,3 +1,4 @@
+from dataclasses import asdict
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -8,43 +9,48 @@ from aoe2analytics.shared import (
     publication,
     verification,
 )
-from aoe2analytics.shared.settings import Settings
+from aoe2analytics.shared.settings import Settings as ResearchSettings
 from aoe2analytics.studies.popularity import (
     analysis,
     comparison,
     summary,
     visualization,
 )
+from aoe2analytics.studies.popularity.settings import Settings
 
 
 def run(
     source: Path,
     queries: Path,
     output: Path,
-    settings: Settings,
+    research: ResearchSettings,
     figures: Path | None = None,
     *,
+    parameters: Settings | None = None,
     report: Path | None = None,
 ) -> None:
+    settings = parameters or Settings()
     matches = dataset.load(source)
-    results = analysis.calculate(matches, settings)
+    results = analysis.calculate(matches, research)
     expected = {
         "popularity": results.overall,
         "popularity_by_map": results.by_map,
         "popularity_by_elo": results.by_elo,
     }
-    with database.connect(matches, settings) as connection:
+    with database.connect(matches, research) as connection:
         verification.check(
-            connection, expected, queries, settings.elo_boundaries
+            connection, expected, queries, research.elo_boundaries
         )
-    record = provenance.describe(source, len(matches), settings)
+    record = provenance.describe(source, len(matches), research)
     manifest = {
         **record,
         "participations": int(results.overall["count"].sum()),
         "mirrors_included": True,
+        "parameters": asdict(settings),
     }
+    views = comparison.prepare(results, settings, research.elo_boundaries)
 
-    with TemporaryDirectory(prefix="aoe2-") as directory:
+    with TemporaryDirectory(prefix="aoe2-popularity-") as directory:
         staged = Path(directory)
         for name, table in results.tables().items():
             table.to_csv(staged / f"{name}.csv")
@@ -57,22 +63,13 @@ def run(
             if target is not None:
                 path = staged / name
                 path.write_text(
-                    summary.render(matches, results, record, target, figures),
+                    summary.render(results, views, record, target, figures),
                     encoding="utf-8",
                 )
                 files[path] = target
 
         if figures is not None:
-            ranking = comparison.overall(results.overall)
-            maps = comparison.maps(matches, results.overall, results.by_map)
-            elo = comparison.elo(
-                results.overall,
-                results.by_elo,
-                results.by_elo_main_map,
-                results.main_map,
-                settings,
-            )
-            visualization.save(ranking, maps, elo, staged / "figures")
+            visualization.save(views, staged / "figures")
             files.update(
                 {
                     path: figures / path.name

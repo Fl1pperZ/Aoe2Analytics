@@ -46,12 +46,13 @@ def run(
             connection, expected, queries, research.elo_boundaries
         )
 
+    record = provenance.describe(source, len(matches), research)
+    manifest = _manifest(record, matches, settings)
+    views = comparison.prepare(results, settings, research.elo_boundaries)
     with TemporaryDirectory(prefix="aoe2-winrates-") as directory:
         staged = Path(directory)
         for name, table in results.tables().items():
             table.to_csv(staged / f"{name}.csv")
-        record = provenance.describe(source, len(matches), research)
-        manifest = _manifest(record, matches, settings)
         provenance.save(manifest, staged / "run.json")
         files = {path: output / path.name for path in staged.iterdir()}
         for name, target in (
@@ -61,14 +62,13 @@ def run(
             if target is not None:
                 path = staged / name
                 path.write_text(
-                    summary.render(results, record, settings, target, figures),
+                    summary.render(
+                        results, views, record, settings, target, figures
+                    ),
                     encoding="utf-8",
                 )
                 files[path] = target
         if figures is not None:
-            views = comparison.prepare(
-                results, settings, research.elo_boundaries
-            )
             visualization.save(views, settings, staged / "figures")
             files.update(
                 {

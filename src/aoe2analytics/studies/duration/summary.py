@@ -44,6 +44,7 @@ def render(
         _table(views.map_and_elo),
         image("duration_by_map_and_elo"),
         "## Случайные половины",
+        markdown.stability(results.stability),
         "Разбиение положительных длительностей с фиксированным seed. "
         "Для редких срезов одной из половин может не быть. "
         "Одно разбиение не доказывает устойчивость наблюдений.",

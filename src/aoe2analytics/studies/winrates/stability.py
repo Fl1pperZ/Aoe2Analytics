@@ -7,9 +7,6 @@ def halves(
     participants: pd.DataFrame, confidence: float, seed: int
 ) -> pd.DataFrame:
     identifiers = participants["match_id"].drop_duplicates()
-    if len(identifiers) < 2:
-        raise ValueError("Stability requires at least two non-mirror matches")
-
     shuffled = identifiers.sample(frac=1, random_state=seed)
     midpoint = len(shuffled) // 2
     tables: list[pd.DataFrame] = []
@@ -19,6 +16,8 @@ def halves(
         ("B", shuffled.iloc[midpoint:]),
     ):
         sample = participants.loc[participants["match_id"].isin(selected), :]
+        if sample.empty:
+            continue
         for scope, groups in (
             ("overall", ()),
             ("map", ("map",)),

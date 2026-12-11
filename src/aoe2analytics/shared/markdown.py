@@ -49,6 +49,12 @@ def parameters(record: Record) -> str:
     )
 
 
+def stability(frame: pd.DataFrame) -> str:
+    if frame.index.get_level_values("sample").nunique() < 2:
+        return "Недостаточно матчей для двух половин: устойчивость не оценена."
+    return ""
+
+
 def figure(name: str, figures: Path | None, target: Path) -> str:
     if figures is None:
         return ""

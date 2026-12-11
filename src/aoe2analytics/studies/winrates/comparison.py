@@ -22,18 +22,43 @@ class Views:
     elo: tuple[Panel, ...]
     main_map_elo: tuple[Panel, ...]
     main_map: str
+    distribution: pd.DataFrame
+    map_sizes: pd.Series[int]
+    elo_sizes: pd.Series[int]
+    stability: pd.DataFrame
 
 
 def prepare(
     results: Results, settings: Settings, boundaries: Sequence[float]
 ) -> Views:
-    selected = main_map(results.by_map)
+    counts = results.by_map.groupby(level="map")["matches"].sum()
+    sizes = (counts // 2).astype(int).sort_index()
+    sizes = sizes.sort_values(ascending=False, kind="stable")
+    selected = str(sizes.index[0])
+    maps_table = sizes.head(settings.top_maps)
+    ranking = results.overall.sort_values(
+        ["matches", "civilization"], ascending=[False, True]
+    )
+    halves = results.stability
+    scopes = halves.index.get_level_values("scope")
+    names = halves.index.get_level_values("civilization")
+    counts = results.by_elo.groupby(level="elo_group", observed=True)[
+        "matches"
+    ].sum()
     return Views(
         overall=overall(results, settings),
-        maps=maps(results, settings),
+        maps=maps(results, settings, maps_table),
         elo=elo(results, settings, boundaries),
         main_map_elo=elo(results, settings, boundaries, selected),
         main_map=selected,
+        distribution=ranking,
+        map_sizes=maps_table,
+        elo_sizes=(counts // 2).astype(int),
+        stability=halves.loc[
+            (scopes == "overall")
+            & names.isin(ranking.head(settings.focus_civilizations).index),
+            :,
+        ],
     )
 
 
@@ -45,9 +70,9 @@ def overall(results: Results, settings: Settings) -> Panel:
     return _panel(selected, selected.index, None, settings.minimum_matches)
 
 
-def maps(results: Results, settings: Settings) -> tuple[Panel, ...]:
-    sizes = results.by_map.groupby(level="map")["matches"].sum()
-    sizes = sizes.sort_index().sort_values(ascending=False, kind="stable")
+def maps(
+    results: Results, settings: Settings, sizes: pd.Series[int]
+) -> tuple[Panel, ...]:
     names = _leaders(results.overall, settings.focus_civilizations)
     groups = results.by_map.index.get_level_values("map")
 
@@ -58,7 +83,7 @@ def maps(results: Results, settings: Settings) -> tuple[Panel, ...]:
             name,
             settings.minimum_matches,
         )
-        for name in sizes.head(settings.top_maps).index.astype(str).tolist()
+        for name in sizes.index.astype(str).tolist()
     )
 
 
@@ -85,13 +110,6 @@ def elo(
             settings.minimum_matches,
         )
         for interval in pd.IntervalIndex.from_breaks(boundaries, closed="left")
-    )
-
-
-def main_map(distribution: pd.DataFrame) -> str:
-    sizes = distribution.groupby(level="map")["matches"].sum()
-    return str(
-        sizes.sort_index().sort_values(ascending=False, kind="stable").index[0]
     )
 
 

@@ -8,40 +8,45 @@ import pandas as pd
 from aoe2analytics.shared import markdown
 from aoe2analytics.shared.provenance import Record
 from aoe2analytics.studies.popularity.analysis import Results
+from aoe2analytics.studies.popularity.comparison import Views
 
 
 def render(
-    matches: pd.DataFrame,
     results: Results,
+    views: Views,
     record: Record,
     target: Path,
     figures: Path | None,
 ) -> str:
-    sizes = matches["map"].value_counts().head(5)
     image = partial(markdown.figure, figures=figures, target=target)
-    coverage = markdown.percent(float(sizes.sum() / len(matches)))
+    coverage = markdown.percent(views.maps.coverage)
     sections = [
         "# Популярность цивилизаций: расчётная сводка",
         "Файл формируется программно. Авторские выводы хранятся отдельно.",
         markdown.parameters(record),
-        f"Матчи: {markdown.integer(len(matches))}. "
-        f"Участия: {markdown.integer(2 * len(matches))}. "
-        f"Карты: {matches['map'].nunique()}. "
+        f"Матчи: {markdown.integer(record['source_matches'])}. "
+        f"Участия: {markdown.integer(2 * record['source_matches'])}. "
+        f"Карты: {results.by_map.index.get_level_values('map').nunique()}. "
         f"Цивилизации: {len(results.overall)}.",
         "Метрика: участия цивилизации / все участия в том же срезе. "
         "Зеркала включены; каждый матч даёт два участия.",
         "## В целом",
-        _distribution(results.overall.head(10).reset_index()),
+        _distribution(views.distribution.reset_index()),
         image("popularity"),
         "## Крупнейшие карты",
         f"Покрытие показанных карт: {coverage}.",
-        _maps(matches),
+        _maps(views.maps.matches, record["source_matches"]),
         image("popularity_by_map"),
         "## Группы Elo",
         _groups(results.by_elo),
         image("popularity_by_elo"),
         "## Случайные половины",
-        _halves(results.stability, results.overall.head(5).index),
+        markdown.stability(results.stability),
+        _distribution(
+            views.stability.reset_index()[
+                ["sample", "civilization", "count", "share"]
+            ]
+        ),
         "Полные расчёты и параметры: CSV и `run.json` в папке результатов.",
     ]
     return "\n\n".join(section for section in sections if section) + "\n"
@@ -63,9 +68,8 @@ def _distribution(frame: pd.DataFrame) -> str:
     )
 
 
-def _maps(matches: pd.DataFrame) -> str:
-    sizes: pd.Series[int] = matches["map"].value_counts().head(5).astype(int)
-    shares: pd.Series[float] = (sizes / len(matches)).astype(float)
+def _maps(sizes: pd.Series[int], total: int) -> str:
+    shares: pd.Series[float] = (sizes / total).astype(float)
     display = (
         sizes.rename("matches")
         .to_frame()
@@ -95,12 +99,3 @@ def _groups(frame: pd.DataFrame) -> str:
     return markdown.table(
         display.reset_index().rename(columns={"elo_group": "Elo"})
     )
-
-
-def _halves(frame: pd.DataFrame, names: pd.Index) -> str:
-    display = frame.reset_index()
-    selected = display.loc[
-        display["scope"].eq("overall") & display["civilization"].isin(names),
-        ["sample", "civilization", "count", "share"],
-    ]
-    return _distribution(selected)

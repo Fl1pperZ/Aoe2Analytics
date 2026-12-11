@@ -3,7 +3,7 @@ from dataclasses import dataclass
 import pandas as pd
 
 from aoe2analytics.shared.settings import Settings
-from aoe2analytics.studies.duration import metrics
+from aoe2analytics.studies.duration import metrics, stability
 
 
 @dataclass(frozen=True)
@@ -32,7 +32,7 @@ def calculate(matches: pd.DataFrame, settings: Settings) -> Results:
         by_map=metrics.summarize(prepared, ("map",)),
         by_elo=metrics.summarize(prepared, ("elo_group",)),
         by_map_and_elo=metrics.summarize(prepared, ("map", "elo_group")),
-        stability=metrics.halves(prepared, settings.seed),
+        stability=stability.halves(prepared, settings.seed),
         excluded_zeros=len(matches) - len(prepared),
     )
 

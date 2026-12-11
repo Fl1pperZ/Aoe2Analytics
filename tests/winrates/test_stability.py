@@ -24,7 +24,7 @@ class StabilityTest(unittest.TestCase):
             overall.groupby("civilization")["sample"].nunique().tolist(),
             [1] * 12,
         )
-        with self.assertRaisesRegex(ValueError, "at least two"):
-            stability.halves(
-                participants.loc[participants["match_id"].eq(0), :], 0.95, 42
-            )
+        single = stability.halves(
+            participants.loc[participants["match_id"].eq(0), :], 0.95, 42
+        )
+        self.assertEqual(set(single.index.get_level_values("sample")), {"B"})

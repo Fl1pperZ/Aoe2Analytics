@@ -11,7 +11,7 @@ from aoe2analytics.studies.popularity.comparison import MapComparison
 def plot(data: MapComparison) -> Figure:
     subtitle = (
         f"{len(data.matches)} карт покрывают {data.coverage:.2%} матчей"
-        " · общий топ-5 и лидеры карт"
+        f" · общий топ-{data.focus_civilizations} и лидеры карт"
     )
 
     figure = Figure(figsize=(10.5, 6.4), layout="constrained")

@@ -8,43 +8,25 @@ import pandas as pd
 from aoe2analytics.shared import markdown
 from aoe2analytics.shared.provenance import Record
 from aoe2analytics.studies.winrates.analysis import Results
+from aoe2analytics.studies.winrates.comparison import Views
 from aoe2analytics.studies.winrates.settings import Settings
 
 
 def render(
     results: Results,
+    views: Views,
     record: Record,
     settings: Settings,
     target: Path,
     figures: Path | None,
 ) -> str:
-    ranking = results.overall.sort_values(
-        ["matches", "civilization"], ascending=[False, True]
-    )
-    maps = results.by_map.groupby(level="map").agg(matches=("matches", "sum"))
-    maps["matches"] = (maps["matches"] // 2).astype(int)
-    maps = maps.sort_index().sort_values(
-        "matches", ascending=False, kind="stable"
-    )
-    sizes: pd.Series[int] = maps["matches"].head(settings.top_maps).astype(int)
+    sizes = views.map_sizes
     maps_table = sizes.map(markdown.integer).rename("Матчи").reset_index()
     maps_table = maps_table.rename(columns={"map": "Карта"})
-    counts: pd.Series[int] = (
-        results.by_elo.groupby(level="elo_group", observed=True)["matches"]
-        .sum()
-        .astype(int)
-    )
-    elo: pd.Series[int] = (counts // 2).astype(int)
+    elo = views.elo_sizes
     groups = elo.map(markdown.integer).rename("Матчи").reset_index()
     groups = groups.rename(columns={"elo_group": "Elo"})
-    halves = results.stability.reset_index()
-    halves = halves.loc[
-        halves["scope"].eq("overall")
-        & halves["civilization"].isin(
-            ranking.head(settings.focus_civilizations).index
-        ),
-        :,
-    ].drop(columns=["scope", "group"])
+    halves = views.stability.reset_index().drop(columns=["scope", "group"])
     image = partial(markdown.figure, figures=figures, target=target)
     matches = int(results.overall["matches"].sum()) // 2
     mirrors = record["source_matches"] - matches
@@ -62,7 +44,7 @@ def render(
         f"Карт на графике: до {settings.top_maps}. "
         "В таблице ниже приведены все цивилизации.",
         "## В целом",
-        _estimates(ranking.reset_index()),
+        _estimates(views.distribution.reset_index()),
         image("winrates"),
         "## Крупнейшие карты",
         markdown.table(maps_table),
@@ -70,9 +52,10 @@ def render(
         "## Группы Elo",
         markdown.table(groups),
         image("winrates_by_elo"),
-        f"## Elo на крупнейшей карте: {maps.index[0]}",
+        f"## Elo на крупнейшей карте: {views.main_map}",
         image("winrates_main_map_by_elo"),
         "## Случайные половины",
+        markdown.stability(results.stability),
         _estimates(halves),
         "Интервалы точечные, без поправки на множественные сравнения. "
         "Независимость повторных матчей одних игроков проверить нельзя.",
