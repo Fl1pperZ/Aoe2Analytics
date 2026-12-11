@@ -21,6 +21,8 @@ class StabilityTest(unittest.TestCase):
         overall = result[result["scope"].eq("overall")]
 
         self.assertEqual(
-            overall.groupby("civilization")["count"].agg(list).to_dict(),
+            overall.groupby("civilization")["count"]
+            .agg(lambda counts: counts.tolist())
+            .to_dict(),
             {name: [2] for name in names},
         )

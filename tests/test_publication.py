@@ -11,13 +11,13 @@ class PublicationTest(unittest.TestCase):
     def test_failed_replacement_restores_previous_files(self) -> None:
         replace = os.replace
 
-        def fail(source: Path, target: Path) -> None:
+        def fail(staged: Path, target: Path) -> None:
             if (
-                source.name.startswith(".aoe2-new-")
+                staged.name.startswith(".aoe2-new-")
                 and target.name == "second.csv"
             ):
                 raise OSError("Replacement failed")
-            replace(source, target)
+            replace(staged, target)
 
         with TemporaryDirectory() as directory:
             root = Path(directory)
