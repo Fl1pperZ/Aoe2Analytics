@@ -32,8 +32,7 @@ def render(
     mirrors = record["source_matches"] - matches
     sections = [
         "# Винрейты цивилизаций: расчётная сводка",
-        "Файл формируется программно. Авторские выводы хранятся отдельно.",
-        markdown.parameters(record),
+        markdown.navigation("winrates", target),
         f"Матчи без зеркал: {markdown.integer(matches)}. "
         f"Исключённые зеркала: {markdown.integer(mirrors)}.",
         f"Метрика: победы / матчи цивилизации против других цивилизаций. "
@@ -42,24 +41,31 @@ def render(
         f"Общий график: {settings.top_civilizations} самых распространённых "
         f"цивилизаций; остальные: {settings.focus_civilizations}. "
         f"Карт на графике: до {settings.top_maps}. "
-        "В таблице ниже приведены все цивилизации.",
+        "Полная таблица доступна под общим графиком.",
         "## В целом",
-        _estimates(views.distribution.reset_index()),
         image("winrates"),
+        markdown.details(
+            "Таблица винрейтов: все цивилизации",
+            _estimates(views.distribution.reset_index()),
+        ),
         "## Крупнейшие карты",
-        markdown.table(maps_table),
         image("winrates_by_map"),
+        markdown.table(maps_table),
         "## Группы Elo",
-        markdown.table(groups),
         image("winrates_by_elo"),
+        markdown.table(groups),
         f"## Elo на крупнейшей карте: {views.main_map}",
         image("winrates_main_map_by_elo"),
-        "## Случайные половины",
-        markdown.stability(results.stability),
-        _estimates(halves),
+        markdown.details(
+            "Проверка устойчивости: случайные половины",
+            markdown.stability(results.stability)
+            + "\n\n"
+            + _estimates(halves),
+        ),
         "Интервалы точечные, без поправки на множественные сравнения. "
         "Независимость повторных матчей одних игроков проверить нельзя.",
-        "Полные срезы и параметры: CSV и `run.json` в папке результатов.",
+        markdown.details("Параметры расчёта", markdown.parameters(record)),
+        markdown.outputs(target),
     ]
     return "\n\n".join(section for section in sections if section) + "\n"
 

@@ -6,6 +6,8 @@ import pandas as pd
 
 from aoe2analytics.shared.provenance import Record
 
+ROOT = Path(__file__).resolve().parents[3]
+
 
 def integer(value: int) -> str:
     return f"{value:,}".replace(",", " ")
@@ -58,12 +60,35 @@ def stability(frame: pd.DataFrame) -> str:
 def figure(name: str, figures: Path | None, target: Path) -> str:
     if figures is None:
         return ""
-    image = (figures / f"{name}.png").resolve()
+    return "!" + link(name, figures / f"{name}.png", target)
+
+
+def link(label: str, source: Path, target: Path, anchor: str = "") -> str:
     try:
         reference = quote(
-            Path(os.path.relpath(image, target.parent.resolve())).as_posix(),
+            Path(
+                os.path.relpath(source.resolve(), target.parent.resolve())
+            ).as_posix(),
             safe="/",
         )
     except ValueError:
-        reference = image.as_uri()
-    return f"![{name}]({reference})"
+        reference = source.resolve().as_uri()
+    if anchor:
+        reference += f"#{quote(anchor)}"
+    return f"[{label}]({reference})"
+
+
+def navigation(question: str, target: Path) -> str:
+    conclusions = link("Выводы", ROOT / f"reports/{question}.md", target)
+    studies = link("Все исследования", ROOT / "README.md", target)
+    return f"{conclusions} · {studies}"
+
+
+def outputs(target: Path) -> str:
+    command = link("запуска", ROOT / "README.md", target, anchor="запуск")
+    return f"Полные CSV и `run.json` создаются локально после {command}."
+
+
+def details(title: str, content: str) -> str:
+    body = content.strip()
+    return f"<details>\n<summary>{title}</summary>\n\n{body}\n\n</details>"

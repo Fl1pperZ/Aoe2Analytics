@@ -22,8 +22,7 @@ def render(
     coverage = markdown.percent(views.maps.coverage)
     sections = [
         "# Популярность цивилизаций: расчётная сводка",
-        "Файл формируется программно. Авторские выводы хранятся отдельно.",
-        markdown.parameters(record),
+        markdown.navigation("popularity", target),
         f"Матчи: {markdown.integer(record['source_matches'])}. "
         f"Участия: {markdown.integer(2 * record['source_matches'])}. "
         f"Карты: {results.by_map.index.get_level_values('map').nunique()}. "
@@ -31,23 +30,29 @@ def render(
         "Метрика: участия цивилизации / все участия в том же срезе. "
         "Зеркала включены; каждый матч даёт два участия.",
         "## В целом",
-        _distribution(views.distribution.reset_index()),
         image("popularity"),
+        markdown.details(
+            "Таблица долей", _distribution(views.distribution.reset_index())
+        ),
         "## Крупнейшие карты",
         f"Покрытие показанных карт: {coverage}.",
-        _maps(views.maps.matches, record["source_matches"]),
         image("popularity_by_map"),
+        _maps(views.maps.matches, record["source_matches"]),
         "## Группы Elo",
-        _groups(results.by_elo),
         image("popularity_by_elo"),
-        "## Случайные половины",
-        markdown.stability(results.stability),
-        _distribution(
-            views.stability.reset_index()[
-                ["sample", "civilization", "count", "share"]
-            ]
+        _groups(results.by_elo),
+        markdown.details(
+            "Проверка устойчивости: случайные половины",
+            markdown.stability(results.stability)
+            + "\n\n"
+            + _distribution(
+                views.stability.reset_index()[
+                    ["sample", "civilization", "count", "share"]
+                ]
+            ),
         ),
-        "Полные расчёты и параметры: CSV и `run.json` в папке результатов.",
+        markdown.details("Параметры расчёта", markdown.parameters(record)),
+        markdown.outputs(target),
     ]
     return "\n\n".join(section for section in sections if section) + "\n"
 

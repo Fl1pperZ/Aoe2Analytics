@@ -21,7 +21,7 @@ def render(
     coverage = markdown.percent(float(views.maps["matches"].sum() / included))
     sections = [
         "# Длительность матчей: расчётная сводка",
-        markdown.parameters(record),
+        markdown.navigation("duration", target),
         f"Исходные матчи: {markdown.integer(record['source_matches'])}. "
         f"В расчёте: {markdown.integer(included)}. "
         f"Исключены нулевые длительности: {results.excluded_zeros}.",
@@ -34,25 +34,27 @@ def render(
         "## В целом",
         _table(results.overall),
         "## Крупнейшие карты",
-        f"Покрытие показанных карт: {coverage}. Все карты доступны в CSV.",
-        _table(views.maps),
+        f"Покрытие показанных карт: {coverage}.",
         image("duration"),
+        _table(views.maps),
         "## Группы Elo",
-        _table(views.elo),
         image("duration_by_elo"),
+        _table(views.elo),
         "## Карта и Elo",
-        _table(views.map_and_elo),
         image("duration_by_map_and_elo"),
-        "## Случайные половины",
-        markdown.stability(results.stability),
-        "Разбиение положительных длительностей с фиксированным seed. "
-        "Для редких срезов одной из половин может не быть. "
-        "Одно разбиение не доказывает устойчивость наблюдений.",
-        _table(views.stability[["matches", "median_minutes"]]),
-        "Число матчей, среднее и медиана сверены с SQL. "
-        "Полные расчёты и параметры: CSV и `run.json` в папке результатов. "
-        "Авторские выводы хранятся отдельно и требуют пересмотра "
-        "после изменения данных или методики.",
+        markdown.details("Таблица по карте и Elo", _table(views.map_and_elo)),
+        markdown.details(
+            "Проверка устойчивости: случайные половины",
+            markdown.stability(results.stability)
+            + "\n\nРазбиение положительных длительностей "
+            "с фиксированным seed. "
+            "Для редких срезов одной из половин может не быть. "
+            "Одно разбиение не доказывает устойчивость наблюдений.\n\n"
+            + _table(views.stability[["matches", "median_minutes"]]),
+        ),
+        "Число матчей, среднее и медиана сверены с SQL.",
+        markdown.details("Параметры расчёта", markdown.parameters(record)),
+        markdown.outputs(target),
     ]
     return "\n\n".join(section for section in sections if section) + "\n"
 
