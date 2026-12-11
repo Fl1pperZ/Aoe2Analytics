@@ -68,6 +68,10 @@ uv run aoe2analytics --figures reports/figures --summaries reports/summaries
 uv run check.py
 ```
 
+Эта же команда запускается в GitHub Actions при push и pull request
+на Windows, Linux и macOS. Версия Python берётся из `.python-version`,
+зависимости устанавливаются через `uv sync --locked`.
+
 ## Структура
 
 - `src/aoe2analytics/cli.py` — выбор исследования и точка входа.
@@ -98,7 +102,20 @@ uv run check.py
 Параметры интервалов и отображения винрейтов находятся в
 `studies/winrates/settings.py`. Порог выборки влияет только на отображение.
 Использованные параметры каждого запуска зафиксированы в `run.json` и сводке.
-Для расчётов без файлов доступна функция `studies.winrates.analysis.calculate`.
+Для расчётов без файлов у обоих вопросов есть `analysis.calculate`,
+возвращающая `Results` с именованными таблицами. `research.run` отвечает
+за загрузку данных, SQL-сверку и экспорт. Например:
+
+```python
+from pathlib import Path
+
+from aoe2analytics.shared import dataset
+from aoe2analytics.shared.settings import Settings
+from aoe2analytics.studies.popularity import analysis
+
+matches = dataset.load(Path("data/raw/aoe2/matches.csv"))
+results = analysis.calculate(matches, Settings())
+```
 
 Границы должны строго возрастать и покрывать все рейтинги выборки.
 SQLite-база создаётся в памяти; данные и интервалы загружаются одной
