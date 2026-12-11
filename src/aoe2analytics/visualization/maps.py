@@ -27,7 +27,11 @@ def plot(data: MapComparison) -> Figure:
     image = _heatmap(axis, data.shares)
     labels = [
         f"{name}\n{int(size):,} матчей".replace(",", " ")
-        for name, size in data.matches.items()
+        for name, size in zip(
+            data.matches.index.astype(str).tolist(),
+            data.matches.to_numpy(dtype=int),
+            strict=True,
+        )
     ]
     axis.set_xticks(range(len(data.matches)), labels=labels)
     axis.set_yticks(range(len(data.shares)), labels=data.shares.index)

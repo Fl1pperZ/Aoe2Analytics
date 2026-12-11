@@ -37,7 +37,7 @@ def plot(data: tuple[EloPanel, EloPanel]) -> Figure:
 
 
 def _panel(axis: Axes, data: EloPanel) -> float:
-    title = "Все карты" if data.map is None else f"Только {data.map}"
+    title = "Все карты" if data.map_name is None else f"Только {data.map_name}"
 
     _lines(axis, data.shares)
     _ticks(axis, data.matches)
@@ -53,12 +53,15 @@ def _panel(axis: Axes, data: EloPanel) -> float:
 
 
 def _lines(axis: Axes, shares: pd.DataFrame) -> None:
-    names = shares.index
-
-    for name, color in zip(names, COLORS[: len(names)], strict=True):
+    for name, values, color in zip(
+        shares.index.astype(str).tolist(),
+        shares.to_numpy(dtype=float),
+        COLORS[: len(shares)],
+        strict=True,
+    ):
         axis.plot(
             range(len(shares.columns)),
-            shares.loc[name].to_numpy() * 100,
+            values * 100,
             marker="o",
             color=color,
             linewidth=2,
@@ -67,10 +70,14 @@ def _lines(axis: Axes, shares: pd.DataFrame) -> None:
 
 
 def _ticks(axis: Axes, matches: pd.Series[int]) -> None:
+    intervals = matches.index
+    if not isinstance(intervals, pd.IntervalIndex):
+        raise TypeError("Elo groups must use an IntervalIndex")
+
     counts = matches.to_numpy(dtype=int)
     labels = [
         f"{_label(interval)}\n{int(count):,} матчей".replace(",", " ")
-        for interval, count in zip(matches.index, counts, strict=True)
+        for interval, count in zip(intervals, counts, strict=True)
     ]
     axis.set_xticks(range(len(matches)), labels=labels, fontsize=10)
 
