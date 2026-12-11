@@ -12,13 +12,25 @@ def check(
     results: Mapping[str, pd.DataFrame],
     queries: Path,
     boundaries: Sequence[float],
+    *,
+    tolerance: float = 0.0,
 ) -> None:
     for name, expected in results.items():
         actual = database.query(connection, queries / f"{name}.sql")
         actual = _index(actual, expected, boundaries)
 
-        if not actual.sort_index().equals(expected.sort_index()):
-            raise ValueError(f"{name}: SQL and pandas results differ")
+        try:
+            pd.testing.assert_frame_equal(
+                actual.sort_index(),
+                expected.sort_index(),
+                check_exact=False,
+                rtol=tolerance,
+                atol=tolerance,
+            )
+        except AssertionError as error:
+            raise ValueError(
+                f"{name}: SQL and pandas results differ"
+            ) from error
 
 
 def _index(

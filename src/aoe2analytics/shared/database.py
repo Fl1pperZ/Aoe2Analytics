@@ -49,17 +49,28 @@ def _matches(connection: sqlite3.Connection, frame: pd.DataFrame) -> None:
             elo REAL NOT NULL,
             p1_civ TEXT NOT NULL,
             p2_civ TEXT NOT NULL,
-            winner INTEGER CHECK (winner IN (0, 1))
+            winner INTEGER CHECK (winner IN (0, 1)),
+            duration REAL
         )
         """
     )
     records = frame.reindex(
-        columns=["match_id", "map", "elo", "p1_civ", "p2_civ", "winner"]
+        columns=[
+            "match_id",
+            "map",
+            "elo",
+            "p1_civ",
+            "p2_civ",
+            "winner",
+            "duration",
+        ]
     )
     connection.executemany(
         """
-        INSERT INTO matches (match_id, map, elo, p1_civ, p2_civ, winner)
-        VALUES (?, ?, ?, ?, ?, ?)
+        INSERT INTO matches (
+            match_id, map, elo, p1_civ, p2_civ, winner, duration
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?)
         """,
         records.itertuples(index=False, name=None),
     )
