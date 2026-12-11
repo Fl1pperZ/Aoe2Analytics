@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from collections.abc import Mapping
 from functools import partial
 from pathlib import Path
 
@@ -8,11 +7,12 @@ import pandas as pd
 
 from aoe2analytics.shared import markdown
 from aoe2analytics.shared.provenance import Record
+from aoe2analytics.studies.popularity.analysis import Results
 
 
 def render(
     matches: pd.DataFrame,
-    tables: Mapping[str, pd.DataFrame],
+    results: Results,
     record: Record,
     target: Path,
     figures: Path | None,
@@ -27,21 +27,21 @@ def render(
         f"Матчи: {markdown.integer(len(matches))}. "
         f"Участия: {markdown.integer(2 * len(matches))}. "
         f"Карты: {matches['map'].nunique()}. "
-        f"Цивилизации: {len(tables['popularity'])}.",
+        f"Цивилизации: {len(results.overall)}.",
         "Метрика: участия цивилизации / все участия в том же срезе. "
         "Зеркала включены; каждый матч даёт два участия.",
         "## В целом",
-        _distribution(tables["popularity"].head(10).reset_index()),
+        _distribution(results.overall.head(10).reset_index()),
         image("popularity"),
         "## Крупнейшие карты",
         f"Покрытие показанных карт: {coverage}.",
         _maps(matches),
         image("popularity_by_map"),
         "## Группы Elo",
-        _groups(tables["popularity_by_elo"]),
+        _groups(results.by_elo),
         image("popularity_by_elo"),
         "## Случайные половины",
-        _halves(tables["stability"], tables["popularity"].head(5).index),
+        _halves(results.stability, results.overall.head(5).index),
         "Полные расчёты и параметры: CSV и `run.json` в папке результатов.",
     ]
     return "\n\n".join(section for section in sections if section) + "\n"
